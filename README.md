@@ -1,6 +1,6 @@
 # devops-build-toolchain-05
 
-2026 DevOps 课程教学实验 05 组项目仓库。仓库定义构建工具链的公共数据契约与四段接口，提供固定 fzy 版本的可复现测试基线，并接入 A 组 BuildChecker 与 B 组 DRAFT 教学实验入口。
+2026 DevOps 课程教学实验 05 组项目仓库。仓库定义构建工具链的公共数据契约与四段接口，提供固定 fzy 版本的可复现测试基线，并接入 A 组 BuildChecker、B 组 DRAFT 与 B 组 MDFixer 教学实验入口。
 
 ## 工具链
 
@@ -97,6 +97,12 @@ python3 scripts/e3/run_c0.py --operator <姓名>
 
 E5 失败复现与候选溯源、E6 同镜像验证及 E7 五场景门禁见 [B 组 DRAFT 指南](docs/guides/B组DRAFT论文复现实验.md)。报告按组别保存在 `docs/reports/B05/`；课程样例重放和 CI 使用经 E6 记录的候选，不代表通用 DRAFT API 或论文规模评价。
 
+## B 组 MDFixer 实验
+
+E8-E10 的 B 组 MDFixer 教学实现位于 [services/mdfixer/](services/mdfixer/)；运行入口与阶段流程位于 [scripts/mdfixer/](scripts/mdfixer/)，回归测试位于 [tests/mdfixer_lab/](tests/mdfixer_lab/)。MDFixer 使用自己的 Dockerfile 和质量门禁，修复后调用项目已有 [BuildChecker](services/buildchecker/) 作重检。证据写入各成员自己的 work/ 子目录。
+
+操作方式与教学 profile、生产接口契约之间的边界见 [B 组 MDFixer 实验说明](docs/guides/B组MDFixer实验.md)。
+
 ## 持续集成
 
 各工作流验证范围如下。远程运行、分支保护和成员审核需另有实际记录。
@@ -107,6 +113,7 @@ E5 失败复现与候选溯源、E6 同镜像验证及 E7 五场景门禁见 [B 
 | [`e3-baseline.yml`](.github/workflows/e3-baseline.yml) | Pull Request、推送到 `main` | 基线材料检查，在固定镜像中运行 C0 行为验证并上传证据 |
 | [`buildchecker-lab.yml`](.github/workflows/buildchecker-lab.yml) | Pull Request、推送到 `main`、手动 | A 组镜像、服务测试、源码/历史/镜像扫描、8 场景门禁、错误预期拦截及实验产物上传；检查名 `e7-a-quality-gate` |
 | [`draft-lab.yml`](.github/workflows/draft-lab.yml) | Pull Request、推送到 `main`、手动 | B 组镜像、服务测试、E7 五场景门禁、错误预期拦截及实验产物上传 |
+| [`mdfixer-lab.yml`](.github/workflows/mdfixer-lab.yml) | 推送、Pull Request、手动 | B 组 MDFixer E8-E10 教学测试与阶段证据上传；检查名 `mdfixer-quality-gate` |
 
 ## 协作约定
 
