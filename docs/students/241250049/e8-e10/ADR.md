@@ -1,16 +1,17 @@
 # E8-E10 决策记录
 
-背景与约束：B 组 E8/E9 使用固定 MD 报告和受限 Make 样例，候选补丁不得在生成阶段改写源项目。E8 需验证报告与项目提交身份；E9 比较 direct、macro、mixed 三种声明形式。运行证据存于仓库忽略的 `work/`，不能据此宣称 E10 已验收。
+背景与约束：B 组使用固定 MD 报告和受限 Make 样例生成候选补丁。E8 验证报告身份与候选边界，E9 比较 direct、macro、mixed 声明形式，E10 必须把生成与接受分离，并证明失败不会污染原项目。证据保存在仓库忽略的 `work/`，Git 只提交个人测试和文档。
 
-选择与替代方案：保留课程入口 `labs/e8e10/lab.py` 的参考策略，并为个人贡献添加回归测试；E8 生成候选后仅用 `git apply --check` 验证上下文，不落盘。另以故意篡改 commit 的报告验证 `STALE_REPORT` 拒绝。E9 分别检查补丁目标，再将 macro 补丁应用到独立副本，以保护输入项目。
+选择与替代方案：沿用 `scripts/mdfixer/scenarios.py` 和 `services/mdfixer/mdfixer/teaching.py` 的隔离验证策略，不在 E10 直接对原项目试错。正常候选、故意错误测试和无效 Patch 分别创建独立 validation 目录；只有所有检查通过时才把 sandbox 的 Makefile 写回原样例。没有修改共享实现或 CI，仅增加个人回归测试。
 
-B 组共享变量处理：纯 macro 形式把新增依赖写入变量定义，保留目标对变量的引用；mixed 形式保留 `$(HEADERS)` 并只改目标行。验证没有证明任意共享变量均无跨目标影响，需对使用点和影响范围增加分析后才能扩展支持。
+B 组共享变量处理：纯 macro 形式把新增依赖写入变量定义并保留目标引用；mixed 形式保留 `$(HEADERS)` 并修改目标行。当前验证不能证明任意共享变量的跨目标影响均安全，生产扩展前需要分析变量使用点、目标集合和作用域。
 
-失败怎样保证原目录不变：E8 只执行 apply-check，且检查源 Git 工作树干净和 recipe 字节保持；E9 三个原始样例均只执行 apply-check，实际应用只发生在 `apply-demo` 副本。旧报告拒绝路径前后不修改 Makefile。该保护范围针对本次样例及断言，不替代 E10 沙箱构建和回滚验证。
+失败怎样保证原目录不变：`validate` 先复制输入到 sandbox，在副本内执行 apply-check、应用、构建、程序测试、头文件变化增量构建和重检。失败时不写回；`source_unchanged` 比较原 Makefile 字节，`rollback` 要求失败且字节未变。E10 实际验证了测试失败和 Patch 格式失败两种回滚；个人测试补充编译失败场景。正常候选全部检查通过后才写回修复后的 Makefile，后续坏 Patch 拒绝仍保持该已接受版本。
 
-代价与覆盖范围：不在 E8/E9 直接应用候选，牺牲了这两步对构建成功的证明；保留源输入以便追溯。E10 手册负责后续构建、测试、增量重检与拒绝回滚验证。
+代价与覆盖范围：隔离副本增加磁盘和执行时间，但保留可追溯日志并阻止半完成修改进入源目录。验证覆盖显式规则样例的补丁、构建、功能、增量行为和动态重检；不覆盖复杂 Make 语义、并行写回、生产 Job/Artifact 接口或远程服务交互。
 
 验证命令与实际证据：
-- `python3 run_lab.py e8 --track B --out work/e8-B-docker-20261117`，证据：`work/e8-B-docker-20261117/`。
-- `python3 run_lab.py e9 --track B --out work/e9-B-docker-20261117`，证据：`work/e9-B-docker-20261117/`。
-- `python3 -m unittest discover -s labs/e8e10 -p test_profile.py -v`，9 项通过；日志：`work/test_profile-20261117.log`。
+- `python3 scripts/mdfixer/lab.py e10 --track B --out work/e10-B-241250049-20261128`：三种判定通过，`gate.json` 为 `passed=true`。
+- `python3 scripts/mdfixer/lab.py test`：12 项 profile 测试通过，日志 `work/e10-unit-tests-personal-dir-20261128.log`。
+- `docker run --rm --network none course-e8e10:241250049 python3 -m unittest discover -s tests/mdfixer_lab -v`：14 项全部通过，日志 `work/e10-full-tests-personal-dir-20261128.log`。
+- 动态重检：`work/e10-B-241250049-20261128/recheck-buildchecker/findings.json` 无 MISSING，仅有 `unused.h` REDUNDANT。

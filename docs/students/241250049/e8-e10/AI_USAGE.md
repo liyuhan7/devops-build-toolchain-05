@@ -1,18 +1,19 @@
 # E8-E10 AI 使用记录
 
-工具/模型/日期：OpenAI Codex（模型标识未记录）；2026-11-17。
+工具/模型/日期：OpenAI Codex（模型标识未记录）；E8/E9 为 2026-11-17，E10 为 2026-11-28。
 
-输入上下文与问题：依据仓库 `AGENTS.md`、README、E8/E9 B 组操作手册和课程模板，在服务器个人分支完成 E8/E9；遵守只在目标目录操作、不提交不推送、保留现有工作区修改、SSH 身份仅用于该仓库 Git 的约束。用户明确允许在仓库外构建 Docker 镜像。
+输入上下文与问题：依据仓库 `AGENTS.md`、README、`docs/guides/B组MDFixer实验.md`、课程 E10 B 组操作手册和模板，在服务器 `/root/241250049/devops-build-toolchain-05` 的 `student/241250049/e10` 分支完成 E10。约束包括保留现有工作、只处理本人测试和文档、不提交不推送、SSH 身份仅由该仓库选择；用户已允许构建 Docker 镜像。
 
-模型建议：先检查分支与差异，按手册在 Docker 中运行 E8/E9，保存唯一 OUT，补做关键断言和回归测试，再记录实际结果与未完成事项。
+模型建议：先从组长更新后的 `origin/feat/MDfixer-lab` 建立个人 E10 分支并确认工作区干净；按新目录布局重建 MDFixer 镜像，运行 B 组 E10；核对三个接受/拒绝场景和 BuildChecker 重检；增加编译失败回滚测试；最后更新报告并检查差异和敏感信息。
 
-采纳/拒绝及理由：采纳。由于新版 `classroom_helpers.sh` 未安装到服务器，使用仓库已有 `run_lab.py` 与 `labs/e8e10/lab.py` 运行相同课程入口，并按手册直接补做核验；没有复制外部材料或修改仓库外其他项目文件。
+采纳/拒绝及理由：采纳。最新分支已将入口迁移到 `scripts/mdfixer/lab.py`、测试迁移到 `tests/mdfixer_lab/`，因此使用仓库最新指南而不是旧实验包路径。一键入口没有自动生成手册要求的全部身份和字节副本，使用真实 baseline、候选和内层 Git 基线补齐，并通过断言确认补丁与计划一致。没有修改公共 MDFixer 实现、BuildChecker 或 CI。
 
-人工修改：个人代码贡献是 `labs/e8e10/test_profile.py` 中 `StudentE8B`、`StudentE9B` 两个测试类（由操作者此前加入，本轮保留）。本次记录的实验代码是仓库课程参考入口；文档由 Codex 根据真实命令、产物和测试结果整理，姓名与校区留待本人填写。Codex 未代替人工审核或确认课程教师验收。
+人工修改与贡献边界：参考实现负责 fixture、scan、patch、validate、BuildChecker 重检和 E10 场景编排。个人贡献是在 `tests/mdfixer_lab/test_e10_241250049/test_profile.py` 增加 `StudentE10B.test_build_failure_keeps_original_makefile`，独立输入为非法 C 源码，预期为补丁可应用但构建失败、拒绝候选并保持原 Makefile 字节。文档由 Codex 根据实际命令和 JSON 结果整理，不能替代本人或 Reviewer 的人工审核。
 
 实际验证命令/输入/结果：
-- `python3 run_lab.py build`：生成 `course-e8e10:241250049`；镜像 ID `sha256:6b98c960197dae79a03b73df8e79ea30ad054a850b8809dfa46c54ac55d8cc67`。
-- `python3 run_lab.py e8 --track B --out work/e8-B-docker-20261117`：退出码 0；E8 手册核验 apply-check、源文件/recipe 保持、过期报告拒绝均通过。
-- `python3 run_lab.py e9 --track B --out work/e9-B-docker-20261117`：退出码 0；direct/macro/mixed 检查及 macro 副本应用通过。
-- `python3 -m unittest discover -s labs/e8e10 -p test_profile.py -v`：9 tests，全部通过；日志 `work/test_profile-20261117.log`。
-- 未执行 E10；未提交、未推送、未创建 PR 或 Issue。
+- `python3 scripts/mdfixer/lab.py build`：按最新 Dockerfile 构建 `course-e8e10:241250049`。
+- `python3 scripts/mdfixer/lab.py e10 --track B --out work/e10-B-241250049-20261128`：退出码 0；测试失败回滚、正常接受、坏 Patch 回滚均通过；最终 BuildChecker 无 MISSING。
+- `python3 scripts/mdfixer/lab.py test`：加入 E10 个人测试后 12 项全部通过。
+- `python3 -m unittest discover -s tests/mdfixer_lab -v`：容器内完整集合 14 项全部通过。
+- E10 运行证据使用镜像 `sha256:42c45c667f7c9974c085dfe7d0b963b9c2b9ecdd2d6faa7c6db06dff5de1afeb`；个人测试移入学号专属目录后重建并验证的镜像为 `sha256:31a8a28ab904818e18d4baa44730a4966c999036f0faffe4a954e51491bbd505`。
+- 未执行 Git 提交、推送、PR、Issue 操作或远程 Actions；这些步骤由本人后续完成。
