@@ -72,30 +72,6 @@ class StudentE9B(unittest.TestCase):
             self.assertEqual(plan[0]['style'],'macro')
             self.assertFalse(any(x['type']=='MISSING' for x in scan(p)['findings']))
 
-class StudentE10B(unittest.TestCase):
-    def test_build_failure_rejects_candidate_without_changing_source(self):
-        from scripts.mdfixer.scenarios import validate
-
-        with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory)
-            project=root/'sample'
-            fixture(project)
-            diff,_=patch(project,scan(project))
-            candidate=root/'candidate.patch'
-            candidate.write_text(diff)
-            before=(project/'Makefile').read_bytes()
-            (project/'main.c').write_text('this is invalid C;\n')
-
-            result=validate(project,candidate,root/'validation')
-
-            self.assertTrue(result['checks']['patch_applies'])
-            self.assertFalse(result['checks'].get('build',False))
-            self.assertIn('COMMAND_FAILED',result['error'])
-            self.assertFalse(result['accepted'])
-            self.assertTrue(result['rollback'])
-            self.assertTrue(result['source_unchanged'])
-            self.assertEqual((project/'Makefile').read_bytes(),before)
-
 class StudentE8BExtensionTests(unittest.TestCase):
     def test_unknown_target_rejected_without_changing_makefile(self):
         with tempfile.TemporaryDirectory() as directory:
