@@ -1,4 +1,4 @@
-"""E8-E10 显式 C/Make 规则与 GCC 依赖观察教学流程。"""
+"""E8-E10 显式 C/Make 样例与阶段流程。"""
 import argparse, csv, json, re, sys, time
 from pathlib import Path
 
@@ -8,8 +8,6 @@ from mdfixer.teaching import save, run, commit, patch, validate as validate_patc
 
 def validate(p, patchfile, evidence, fail_test=False):
     return validate_patch(p, patchfile, evidence, scan, fail_test)
-
-
 
 
 def fixture(p, style='direct'):

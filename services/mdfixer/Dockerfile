@@ -44,4 +44,4 @@ COPY --chown=app:app . /repo/
 ENV PYTHONPATH=/repo/services/mdfixer:/repo/services/buildchecker
 USER app
 
-CMD ["python3", "scripts/e8e10/lab.py", "--help"]
+CMD ["python3", "scripts/mdfixer/lab.py", "--help"]

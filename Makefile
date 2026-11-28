@@ -85,7 +85,7 @@ clean:
 .PHONY: e8e10-build e8e10-test
 
 e8e10-build:
-	python3 run_lab.py build
+	python3 scripts/mdfixer/lab.py build
 
 e8e10-test:
-	python3 run_lab.py test
+	python3 scripts/mdfixer/lab.py test

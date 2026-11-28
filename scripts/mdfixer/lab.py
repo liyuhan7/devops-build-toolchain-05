@@ -1,4 +1,4 @@
-"""在统一项目镜像中运行 E8-E10 教学实验。"""
+"""运行 B 组 MDFixer E8-E10 教学实验。"""
 import argparse
 import os
 from pathlib import Path
@@ -6,15 +6,15 @@ import re
 import subprocess
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=["build", "test", "e8", "e9", "e10"])
     parser.add_argument("--track", choices=["A", "B"], default="B")
     parser.add_argument("--out")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     student_id = subprocess.check_output(
         ["git", "config", "--local", "user.name"], cwd=ROOT, text=True
@@ -31,7 +31,7 @@ def main():
     elif args.stage == "test":
         command = [
             "docker", "run", "--rm", "--network", "none", image,
-            "python3", "-m", "unittest", "discover", "-s", "tests/e8e10",
+            "python3", "-m", "unittest", "discover", "-s", "tests/mdfixer_lab",
             "-p", "test_profile.py", "-v",
         ]
     else:
@@ -48,7 +48,7 @@ def main():
             "docker", "run", "--rm", "--network", "none", "--cap-add", "SYS_PTRACE",
             "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
             "-v", f"{work}:/repo/work", "-w", "/repo", image,
-            "python3", "scripts/e8e10/lab.py", args.stage, "--track", args.track,
+            "python3", "scripts/mdfixer/scenarios.py", args.stage, "--track", args.track,
             "--out", "/repo/work/" + output.relative_to(work).as_posix(),
         ]
     print(f"IMAGE={image}", flush=True)
