@@ -1,8 +1,8 @@
 # EChecker 个人实验决策记录
 
 - 姓名 / 学号：李宇瀚 / 241250029
-- 日期 / 关联 Issue / PR：2026-11-17 / Issue 与 PR 待创建 / 源码 `4451f58e20b805647e52638882d402b077b7cddf`
-- 对应源码 SHA / 证据路径：`4451f58` / `work/echecker/241250029-20261117-143410/`（镜像标签为补齐作者邮箱前的 `18fea72`，代码树相同）
+- 日期 / 关联 Issue / PR：E8—E9 2026-11-17，E10 2026-11-29 / Issue #47（`Related to #47`），PR 待创建 / 源码 E8—E9 `4451f58e20b805647e52638882d402b077b7cddf`，E10 `03bb1a2deca2ca43b239ad9f6d2831a61c79b053`
+- 对应源码 SHA / 证据路径：`4451f58` / `work/echecker/241250029-20261117-143410/`；`03bb1a2` / `work/echecker/241250029-e10e11-20261129-144550/` 与 `work/echecker/241250029-e10-ext-20261129-144519/`（镜像标签为补齐作者邮箱前的 `18fea72`，代码树相同）
 
 ## 背景与约束
 
@@ -25,3 +25,11 @@
 独立预期先于运行写出：helper.c 增加 `#include "config.h"` 后只新增一条 `MISSING helper.o config.h`；config.h 内部 include 加入再删除后 `added`、`resolved` 方向对称且回到基线；删除 config.h 后扫描失败。
 
 实际命令为 `python3 scripts/echecker/lab.py test --image buildchecker-lab:241250029 --out work/echecker/241250029-20261117-143410/tests`，退出 0，服务 14 项（含个人 3 项）与编排 5 项全部通过。E8 的 `incremental.json` 为 `reused=[main.o, helper.o]`、`refreshed=[]`；E9 的 C1 复用两目标而 Make 仍重编译 main.o，C2 保守刷新并新增 `MISSING main.o extra.h`，C3 复用实际图并解决两条 MISSING。真实 trace、Make 数据库行号与构建日志见个人报告的 3.2、4 节及 `e8/`、`e9/` 证据目录。
+
+## E10 补充：间接头文件依赖为何单独验证
+
+公共 `include` 场景在 `main.c` 中直接包含 `extra.h`，只能证明源文件新增包含会被收集。E10 个人扩展改为在 `config.h` 内部包含 `extra.h`，因为间接包含能区分两条路径：实际图必须沿头文件链增长，而声明图只按 Makefile 重算，不应自动跟随。若只测直接包含，无法排除算法按“源文件及其所有头文件”整体判定依赖、从而把一处变化扩散到其他目标的可能。
+
+预期先写入 `expectations.json`：main.o 实际边为 `config.h`、`extra.h`、`main.c`，helper.o 仍为 `helper.c`，新增且仅新增 `MISSING(main.o, extra.h)`，缓存键失效使两个目标刷新。实测 5 次 `equal` 全为 `True`，`reused=0`、`refreshed=2`，增量/全量中位数比 0.9931。
+
+代价是该场景属于刷新路径，无法体现缓存收益；间接依赖的正确性仍限于两个翻译单元和根目录头文件，超出范围的 Make 语义会报 `UNSUPPORTED_DECLARATION`，不会静默复用。
