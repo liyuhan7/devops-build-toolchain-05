@@ -1,0 +1,48 @@
+name: MDFixer E11-B integration
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/mdfixer/**'
+      - 'services/mdfixer/**'
+      - 'services/draft/draft/autobuild.py'
+      - 'services/buildchecker/buildchecker/fullcheck.py'
+      - 'tests/mdfixer_lab/**'
+      - 'requirements-dev.lock'
+      - '.github/workflows/mdfixer-e11.yml'
+  push:
+    branches: [main, feat/e11-draft-mdfixer]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e11-b:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure teaching identity
+        run: |
+          git config --local user.name 999999999
+          git config --local user.email ci@example.invalid
+      - name: Build integration image
+        run: >-
+          python3 scripts/mdfixer/e11.py build --image course-e11-b:ci
+          --base-image python@sha256:f82c96458eedc847b233e582eb31336f4954b39cae020b6dcf5b3ed0e5cbcd74
+          --docker-cli-image docker@sha256:9190b0613792e658a7783cf14b2d5ace5941bb68ede7276922ea36ee457d76ad
+          --apt-mirror http://deb.debian.org --pip-index https://pypi.org/simple
+      - name: Test and run E11-B
+        run: |
+          python3 scripts/mdfixer/e11.py test --image course-e11-b:ci
+          python3 scripts/mdfixer/e11.py prepare --image course-e11-b:ci \
+            --sample-base-image python:3.13-slim --sample-apt-mirror ''
+          python3 scripts/mdfixer/e11.py run --image course-e11-b:ci \
+            --request data/integration-sample/e11-b.json --out work/e11-b-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e11-b-evidence
+          path: work/e11-b-ci/
+          retention-days: 14

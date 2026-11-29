@@ -1,0 +1,40 @@
+# E11-B 组内集成镜像：沿用仓库工具代码，增加 Docker CLI 与全量检测所需的 strace。
+ARG BASE_IMAGE=m.daocloud.io/docker.io/library/python@sha256:f82c96458eedc847b233e582eb31336f4954b39cae020b6dcf5b3ed0e5cbcd74
+ARG DOCKER_CLI_IMAGE=m.daocloud.io/docker.io/library/docker@sha256:9190b0613792e658a7783cf14b2d5ace5941bb68ede7276922ea36ee457d76ad
+ARG APT_MIRROR=https://mirrors.aliyun.com
+ARG PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/
+
+FROM ${DOCKER_CLI_IMAGE} AS docker-cli
+FROM ${BASE_IMAGE}
+
+ARG APT_MIRROR
+ARG PIP_INDEX
+ENV LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
+
+RUN if [ -n "${APT_MIRROR}" ]; then \
+      sed -i "s|http://deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources; \
+    fi \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends gcc make libc6-dev strace git \
+ && rm -rf /var/lib/apt/lists/* \
+ && dpkg-query -W -f='${Package}=${Version}\n' gcc make libc6-dev strace git > /opt/toolchain.lock \
+ && echo "docker-cli=$(docker --version)" >> /opt/toolchain.lock \
+ && echo "python3=$(python3 -c 'import platform; print(platform.python_version())')" >> /opt/toolchain.lock
+
+COPY requirements-dev.lock requirements-contracts.lock /tmp/
+RUN if [ -n "${PIP_INDEX}" ]; then \
+      pip install --no-cache-dir --require-hashes -i "${PIP_INDEX}" -r /tmp/requirements-dev.lock; \
+    else \
+      pip install --no-cache-dir --require-hashes -r /tmp/requirements-dev.lock; \
+    fi \
+ && pip freeze | sed 's/^/pip:/' >> /opt/toolchain.lock
+
+RUN useradd --create-home --uid 10001 app && install -d -o app -g app /repo
+WORKDIR /repo
+COPY --chown=app:app . /repo/
+ENV PYTHONPATH=/repo/services/draft:/repo/services/mdfixer:/repo/services/buildchecker
+USER app
+CMD ["python3", "-m", "scripts.mdfixer.e11", "--help"]
