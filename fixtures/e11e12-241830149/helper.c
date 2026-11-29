@@ -1,1 +1,2 @@
-int helper(void){return 0;}
+#include "extra.h"
+int helper(void){return EXTRA;}
