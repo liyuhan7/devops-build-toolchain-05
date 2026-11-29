@@ -16,7 +16,7 @@ from scripts.buildchecker.runtime import run_logged
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["doctor", "build", "test", "e8", "e9", "e10"])
+    parser.add_argument("stage", choices=["doctor", "build", "test", "e8", "e9", "e10", "e11"])
     parser.add_argument("--image", help="与 BuildChecker 共用 buildchecker-lab:本人学号")
     parser.add_argument("--out", help="本仓库 work/ 下的新目录")
     parser.add_argument("--base-image", help="build 阶段传给现有 A 组构建入口")
@@ -76,7 +76,7 @@ def main(argv=None):
             evidence = output / "evidence"
             evidence.mkdir()
             command = container(image_id, output / "runner",
-                                [f"type=bind,src={evidence},dst=/evidence"], trace=args.stage in {"e8", "e10"})
+                                [f"type=bind,src={evidence},dst=/evidence"], trace=args.stage in {"e8", "e10", "e11"})
             command += ["python3", "-m", "scripts.echecker.scenarios", args.stage, "--out", "/evidence/result"]
         code = run_logged(command, output / "runner", timeout=300)
     meta["exit_code"] = code

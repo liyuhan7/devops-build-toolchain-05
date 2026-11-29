@@ -40,6 +40,9 @@ jobs:
       - name: Compare incremental and full scans and run dynamic recheck
         run: python3 scripts/echecker/lab.py e10 --image buildchecker-lab:ci --out work/echecker/ci-e10
 
+      - name: Consume BuildChecker baseline and compare target full check
+        run: python3 scripts/echecker/lab.py e11 --image buildchecker-lab:ci --out work/echecker/ci-e11
+
       - name: Upload experiment evidence
         if: always()
         uses: actions/upload-artifact@v4

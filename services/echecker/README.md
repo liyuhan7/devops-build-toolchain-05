@@ -1,6 +1,6 @@
 # EChecker
 
-A 组 E8—E10 的增量依赖检测教学实现。代码由 `DevOps_E8_E10` 2026-10-31 版 A 轨道算法适配，按仓库既有 services、scripts、fixtures 和 tests 结构组织。成员步骤与作业交付见 [A 组 EChecker 指南](../../docs/guides/A组EChecker实验.md)。
+A 组 E8—E11 的增量依赖检测与轨道内集成。实现按仓库现有的 services、scripts、fixtures 和 tests 组织。成员步骤与作业交付见 [A 组 EChecker 指南](../../docs/guides/A组EChecker实验.md)。
 
 ## 与现有项目的结合
 
@@ -20,6 +20,7 @@ python3 scripts/echecker/lab.py test --image buildchecker-lab:本人学号 --out
 python3 scripts/echecker/lab.py e8 --image buildchecker-lab:本人学号 --out work/echecker/新的E8目录
 python3 scripts/echecker/lab.py e9 --image buildchecker-lab:本人学号 --out work/echecker/新的E9目录
 python3 scripts/echecker/lab.py e10 --image buildchecker-lab:本人学号 --out work/echecker/新的E10目录
+python3 scripts/echecker/lab.py e11 --image buildchecker-lab:本人学号 --out work/echecker/新的E11目录
 ```
 
 实验报告位于阶段目录的 `evidence/result/`。阶段根目录记录源码、工作区状态、镜像、调用日志和退出码。每次使用新目录；完整操作和通过条件见成员指南。
@@ -34,11 +35,11 @@ PYTHONPATH=services/echecker:. python3 -m echecker --project work/实际样例/p
 
 当前限定 main.c/helper.c 两个翻译单元、根目录项目头文件、显式 Make 规则和简单变量。支持 CFLAGS 为 -O0、-O1、-O0 -DMODE=1。全局缓存键改变时保守刷新两个对象；声明变化复用实际图并重算发现。完整论文的命令推断、增量系统调用归并和公共异步服务另行实现。
 
-报告使用 `echecker-teaching-1` 教学格式；公共 Job/Artifact/Finding 契约仍以 [接口说明](../../docs/interfaces/echecker.md) 为准。本轮未将教学 JSON 声明为公共服务响应。
+依赖扫描报告使用 `echecker-teaching-1`，E11 交接报告使用课程 `e11e12-1` 封装。公共 Job/Artifact/Finding 契约见 [接口说明](../../docs/interfaces/echecker.md)。
 
 ```bash
 python3 -m pytest -c services/echecker/pytest.ini services/echecker/tests
 python3 -m unittest discover -s tests/echecker_lab -v
 ```
 
-服务测试覆盖固定边集、图复用与失效、声明修复及 BuildChecker 调用边界，编排测试覆盖共用环境、镜像 ID、日志和失败传播。`echecker-quality-gate` 执行 E8 真实基线、E9 Make 与 C0—C3 历史，以及 E10 六类各五次的增量/全量对照与 BuildChecker 动态重检。
+服务测试覆盖固定边集、图复用与失效、声明修复及 BuildChecker 调用边界。编排测试覆盖共用环境、镜像 ID、阶段交接和失败传播。`echecker-quality-gate` 执行 E8 真实基线、E9 C0—C3、E10 六场景矩阵，以及 E11 真实基线交接与目标全量对照。

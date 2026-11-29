@@ -1,6 +1,6 @@
-# A 组 EChecker：E8—E10 成员实验与交付指南
+# A 组 EChecker：E8—E11 成员实验与交付指南
 
-本指南依据 `DevOps_E8_E10` 2026-10-31 版 A 组手册、课件和提交要求，将其增量检测机制接入本仓库现有 BuildChecker、A 组环境及运行证据体系。每名成员在本人克隆中独立执行，保存自己的代码贡献、原始结果和报告。
+本指南依据 `DevOps_E8_E10` 和 `DevOps_E11_E12` 的 A 组手册与课件，将增量检测和轨道内集成接入本仓库现有 BuildChecker、A 组环境及运行证据体系。每名成员在本人克隆中独立执行，保存自己的代码贡献、原始结果和报告。
 
 ## 1. 任务与代码位置
 
@@ -9,8 +9,9 @@
 | E8 复现 | 人工分析依赖，调用现有 BuildChecker 取得历史图，用 GCC 对象投影交叉核对，验证未变化输入复用 | main.o 缺 config.h、冗余 unused.h；两个对象图复用；来源可回查 |
 | E9 MVP | 阅读并验证变化判断、配置身份和图更新，建立 C0—C3 提交，增加个人用例 | 普通变化复用、include 触发刷新、声明修复消除 MD，真实提交与报告对应 |
 | E10 验证 | 执行六类变化各五次的增量与全量对照，统计耗时，完成动态重检 | 30 对图和发现一致，复用与刷新符合预期，最终 BuildChecker 重检通过 |
+| E11 轨道集成 | 用 C0 的 BuildChecker 产物建立缓存，消费已核验的缓存后扫描 C1，再用 C1 的独立全量结果对照 | 两个来源提交、阶段标识和产物 SHA256 对应，C1 增量和全量一致 |
 
-本指南覆盖 A 组 E8、E9、E10。教学验证和后续公共服务交接由 [EChecker Issue #47](https://github.com/liyuhan7/devops-build-toolchain-05/issues/47) 跟踪。每次完成参考路线后，增加一个自己的独立测试或实现改动。
+教学验证和上下游交接由 [EChecker Issue #47](https://github.com/liyuhan7/devops-build-toolchain-05/issues/47) 跟踪。每次完成参考路线后，增加一个有独立预期的测试或实现改动。
 
 | 路径 | 本次职责与复用关系 |
 |---|---|
@@ -18,6 +19,7 @@
 | `services/echecker/tests/` | EChecker 图复用、失效、配置变化及基线交接回归；在此增加个人测试 |
 | `scripts/echecker/lab.py` | 复用 scripts/buildchecker 的身份、镜像构建、容器和运行日志 |
 | `scripts/echecker/scenarios.py` | 在 work 建立样例历史，执行各阶段断言和 E10 验证矩阵 |
+| `scripts/echecker/handoff.py` | E11 生成阶段报告，核验并读取归档基线，执行目标全量对照 |
 | `tests/echecker_lab/` | 现有镜像与 EChecker 编排的集成边界测试 |
 | `fixtures/echecker/` | 课程双对象样例，运行时复制，原目录保持只读 |
 | `services/buildchecker/Dockerfile`、根依赖锁文件 | A 组共用环境；EChecker 使用同一镜像和依赖 |
@@ -320,3 +322,28 @@ printf '归档=%s\n' "$ARCHIVE"
 共用的 BuildChecker、Dockerfile 和根依赖由报告指定的仓库版本取得。用 SFTP 下载并解压抽查三份文档、原始 trace、E9 报告和构建日志、E10 矩阵和动态复验、历史 bundle、个人测试、命令和退出码及 CI artifact。
 
 断线后回本人仓库，恢复 SID、LAB_IMAGE 和报告中实际 LAB_RUN，按上文重设 E8_OUT、E9_OUT 或 E10_OUT 读取结果。当前入口按阶段完整执行，保留失败目录，修正后换新目录。
+
+## 10. E11：BuildChecker → EChecker 轨道内集成
+
+使用由当前代码构建的 A 组镜像。在 Linux 仓库根目录执行：
+
+```bash
+python3 scripts/echecker/lab.py e11 --image "$LAB_IMAGE" --out "$LAB_RUN/e11"
+E11_CODE=$?
+printf 'E11_EXIT_CODE=%s\n' "$E11_CODE"
+E11_OUT="$LAB_RUN/e11/evidence/result"
+cat "$E11_OUT/result.json"
+```
+
+入口使用 `fixtures/echecker/` 建立两个实际样例提交。C0 的缺失依赖是 `config.h`，冗余依赖是 `unused.h`。C1 在 `main.c` 中引用 `extra.h`，保持原有 Makefile 声明。`request.json` 记录 `project/` 和两个完整 SHA，两个阶段均在独立的 BuildChecker 构建副本内采集。
+
+| 文件或目录 | 核对内容 |
+|---|---|
+| `baseline-full/`、`baseline-cache.json` | C0 的真实 trace、Make 数据库、两图及发现。缓存实际图来自 BuildChecker 的对象目标投影，且经 GCC 核对。 |
+| `full-check.json` | C0 阶段报告。消费端核对版本、类型、状态、提交、任务标识以及阶段报告和基线产物的 SHA256。 |
+| `incremental-report.json`、`target-full/` | C1 增量报告与 C1 独立全量采集。`actual`、`declared`、`findings` 一致。增量新增 `MISSING(main.o, extra.h)`，两个对象刷新。 |
+| `incremental-check.json`、`result.json`、`gate.json` | 两阶段报告共享编排层 `job_id` 和 `trace_id`。通过时 `result.status=SUCCEEDED`、`equal=true`、`gate.passed=true`。BuildChecker 原始采集 ID 可从报告或缓存回查。 |
+
+报告使用课堂 `e11e12-1` 封装，`artifact://<job_id>/<相对路径>` 从本次 `evidence/result/` 读取。生产服务接口及 DRAFT 镜像交接见 [EChecker 公共契约](../interfaces/echecker.md)。失败时读取 `result.error`、已生成的阶段产物和 `runner/stderr.log`，修正后换新输出目录。旧报告应报 `STALE_REPORT`，内容变动应报 `ARTIFACT_HASH_MISMATCH`，目标图或发现不符时保留对照证据供复核。
+
+个人扩展选择另一受支持的 C1 变化，写明预期刷新目标、依赖边与发现变化，再补测试并复跑。个人报告和 ADR 记录源码与样例 SHA、两阶段交接、实际命令和结果、失败处理与证据路径。归档请求、阶段报告、原始图和日志、样例历史及相关 Actions 证据。

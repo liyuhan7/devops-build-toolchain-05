@@ -1,10 +1,11 @@
-"""在 work 独立副本中执行 E8—E10，课程外层仓库只读。"""
+"""在 work 独立副本中执行 E8—E11，课程外层仓库只读。"""
 import csv
 from pathlib import Path
 import shutil
 from statistics import median
 import time
 
+from scripts.echecker.handoff import run_e11
 from services.echecker.echecker.core import TARGETS, build_baseline, run, save, scan
 
 
@@ -142,6 +143,12 @@ def demo(stage, output):
         save(output / "C3.json", three)
     elif stage == "e10":
         gate["rows"] = run_e10(project, output)
+    elif stage == "e11":
+        base_commit = run(["git", "rev-parse", "HEAD"], project).strip()
+        source = project / "main.c"
+        source.write_text('#include "extra.h"\n' + source.read_text(encoding="utf-8"), encoding="utf-8")
+        target_commit = commit(project, "C1 include extra.h")
+        run_e11(project, output, base_commit, target_commit)
     else:
         raise ValueError("UNSUPPORTED_STAGE")
     (output / "sample-history.txt").write_text(run(["git", "log", "--reverse", "--format=%H %s"], project), encoding="utf-8")
@@ -152,7 +159,7 @@ def demo(stage, output):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["e8", "e9", "e10"])
+    parser.add_argument("stage", choices=["e8", "e9", "e10", "e11"])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     demo(args.stage, args.out)

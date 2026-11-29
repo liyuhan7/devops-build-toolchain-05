@@ -39,7 +39,7 @@ MDFixer        对已验证的 MISSING Finding 生成修复并重新检查
 | [`scripts/draft/`](scripts/draft/) | B 组 E5/E6 真实复现与验证、E7 五场景质量门禁 |
 | [`fixtures/ci-candidates/`](fixtures/ci-candidates/) | 与 E5/E6 实际验证记录关联的 E7 候选与溯源 |
 | [`services/echecker/`](services/echecker/) | A 组增量检测，复用 BuildChecker 的图比较与真实基线采集 |
-| [`scripts/echecker/`](scripts/echecker/) | 共用 A 组镜像、日志和版本记录的 E8—E10 实验编排 |
+| [`scripts/echecker/`](scripts/echecker/) | 共用 A 组镜像、日志和版本记录的 E8—E11 实验编排 |
 | [`fixtures/echecker/`](fixtures/echecker/) | EChecker 双对象教学输入，运行时在 work 副本建立提交历史 |
 | [`docs/students/`](docs/guides/A组EChecker实验.md#7-作业文档与必交清单) | E8—E10 按作业要求由成员建立的个人报告、ADR 和 AI 使用记录目录 |
 | `work/` | 脚本生成的运行副本，不纳入版本控制 |
@@ -103,7 +103,7 @@ E5 失败复现与候选溯源、E6 同镜像验证及 E7 五场景门禁见 [B 
 
 ## A 组 EChecker 实验
 
-E8 真实 BuildChecker 历史图与复用、E9 C0—C3 增量更新、E10 六场景一致性与性能验证见 [A 组 EChecker 成员指南](docs/guides/A组EChecker实验.md)。实现与复用关系见 [EChecker 说明](services/echecker/README.md)。在 Linux 仓库根目录使用 `python3 scripts/echecker/lab.py` 执行 build、test、e8、e9、e10，沿用现有 A 组镜像和根依赖。个人报告、ADR 和 AI 使用记录放在 `docs/students/<学号>/e8-e10/`，原始证据在 `work/echecker/` 单独归档。模板为 [个人报告](docs/templates/echecker-report.md)、[ADR](docs/templates/echecker-adr.md) 和 [AI 使用记录](docs/templates/echecker-ai-usage.md)。
+在 Linux 仓库根目录使用 `python3 scripts/echecker/lab.py` 执行 build、test、e8、e9、e10、e11，沿用现有 A 组镜像和根依赖。E11 用于 BuildChecker 基线交接与目标全量对照，各阶段运行和交付见 [A 组 EChecker 成员指南](docs/guides/A组EChecker实验.md) 和 [EChecker 说明](services/echecker/README.md)。E8—E10 个人报告、ADR 和 AI 使用记录放在 `docs/students/<学号>/e8-e10/`，原始证据在 `work/echecker/` 单独归档。模板为 [个人报告](docs/templates/echecker-report.md)、[ADR](docs/templates/echecker-adr.md) 和 [AI 使用记录](docs/templates/echecker-ai-usage.md)。
 
 ## 持续集成
 
@@ -115,7 +115,7 @@ E8 真实 BuildChecker 历史图与复用、E9 C0—C3 增量更新、E10 六场
 | [`e3-baseline.yml`](.github/workflows/e3-baseline.yml) | Pull Request、推送到 `main` | 基线材料检查，在固定镜像中运行 C0 行为验证并上传证据 |
 | [`buildchecker-lab.yml`](.github/workflows/buildchecker-lab.yml) | Pull Request、推送到 `main`、手动 | A 组镜像、服务测试、源码/历史/镜像扫描、8 场景门禁、错误预期拦截及实验产物上传；检查名 `e7-a-quality-gate` |
 | [`draft-lab.yml`](.github/workflows/draft-lab.yml) | Pull Request、推送到 `main`、手动 | B 组镜像、服务测试、E7 五场景门禁、错误预期拦截及实验产物上传 |
-| [`echecker-lab.yml`](.github/workflows/echecker-lab.yml) | Pull Request、推送到 `main`、手动 | 共用 A 组镜像与 BuildChecker 回归，EChecker 服务/编排测试、E8 基线、E9 提交变化、E10 一致性矩阵和动态重检；检查名 `echecker-quality-gate` |
+| [`echecker-lab.yml`](.github/workflows/echecker-lab.yml) | Pull Request、推送到 `main`、手动 | 共用 A 组镜像与 BuildChecker 回归，EChecker E8—E11 实验及证据上传。检查名 `echecker-quality-gate` |
 
 ## 协作约定
 
