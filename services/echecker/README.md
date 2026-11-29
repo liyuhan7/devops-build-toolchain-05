@@ -1,6 +1,6 @@
 # EChecker
 
-A 组 E8—E9 的增量依赖检测教学实现。代码由 `DevOps_E8_E10` 2026-10-31 版 A 轨道算法适配，按仓库既有 services、scripts、fixtures 和 tests 结构组织。成员步骤与作业交付见 [A 组 EChecker 指南](../../docs/guides/A组EChecker实验.md)。
+A 组 E8—E10 的增量依赖检测教学实现。代码由 `DevOps_E8_E10` 2026-10-31 版 A 轨道算法适配，按仓库既有 services、scripts、fixtures 和 tests 结构组织。成员步骤与作业交付见 [A 组 EChecker 指南](../../docs/guides/A组EChecker实验.md)。
 
 ## 与现有项目的结合
 
@@ -8,7 +8,7 @@ A 组 E8—E9 的增量依赖检测教学实现。代码由 `DevOps_E8_E10` 2026
 - `build_baseline()` 调用同一文件的 full_check，消费真实两图、进程、trace 和 findings；与 GCC 投影独立核对后建立历史图，记录 baseline_trace_id。
 - `scripts/echecker/lab.py` 复用现有 A 组的 student_image、fresh_output、container 和 run_logged；build/doctor 直接委托 BuildChecker 入口。
 - 使用现有 `buildchecker-lab:<学号>` 镜像、`services/buildchecker/Dockerfile` 和根依赖锁文件。镜像保留完整 `/repo`；源码/测试修改后重建，实际运行绑定镜像 ID。
-- 双对象受控输入位于 `fixtures/echecker/`，E8/E9 在 work 副本生成历史。原 E3 fzy 基线继续使用其原入口。
+- 双对象受控输入位于 `fixtures/echecker/`，每次实验在 work 副本生成独立历史。原 E3 fzy 基线继续使用其原入口。
 
 ## 运行
 
@@ -19,6 +19,7 @@ python3 scripts/echecker/lab.py build --image buildchecker-lab:本人学号 --ou
 python3 scripts/echecker/lab.py test --image buildchecker-lab:本人学号 --out work/echecker/新的测试目录
 python3 scripts/echecker/lab.py e8 --image buildchecker-lab:本人学号 --out work/echecker/新的E8目录
 python3 scripts/echecker/lab.py e9 --image buildchecker-lab:本人学号 --out work/echecker/新的E9目录
+python3 scripts/echecker/lab.py e10 --image buildchecker-lab:本人学号 --out work/echecker/新的E10目录
 ```
 
 实验报告位于阶段目录的 `evidence/result/`。阶段根目录记录源码、工作区状态、镜像、调用日志和退出码。每次使用新目录；完整操作和通过条件见成员指南。
@@ -40,4 +41,4 @@ python3 -m pytest -c services/echecker/pytest.ini services/echecker/tests
 python3 -m unittest discover -s tests/echecker_lab -v
 ```
 
-服务测试验证固定边集、普通变化复用、include/配置失效、声明修复、真实 BuildChecker 调用边界及输出保护；编排测试验证共用环境、不可变镜像 ID、日志和失败传播。真实 strace 端到端由 `echecker-quality-gate` 的 E8 阶段执行，E9 阶段验证真实 Make 与 C0—C3 历史。
+服务测试覆盖固定边集、图复用与失效、声明修复及 BuildChecker 调用边界，编排测试覆盖共用环境、镜像 ID、日志和失败传播。`echecker-quality-gate` 执行 E8 真实基线、E9 Make 与 C0—C3 历史，以及 E10 六类各五次的增量/全量对照与 BuildChecker 动态重检。

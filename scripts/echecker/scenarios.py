@@ -1,9 +1,11 @@
-"""在 work 独立副本中执行 E8、E9，课程外层仓库只读。"""
+"""在 work 独立副本中执行 E8—E10，课程外层仓库只读。"""
+import csv
 from pathlib import Path
 import shutil
+from statistics import median
 import time
 
-from services.echecker.echecker.core import build_baseline, run, save, scan
+from services.echecker.echecker.core import TARGETS, build_baseline, run, save, scan
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +27,70 @@ def fixture(project):
     commit(project, "C0 baseline")
 
 
+def run_e10(project, output):
+    baseline = scan(project)
+    save(output / "baseline.json", baseline)
+    redundant = {("REDUNDANT", "main.o", "unused.h")}
+    initial = redundant | {("MISSING", "main.o", "config.h")}
+    extra = initial | {("MISSING", "main.o", "extra.h")}
+    cases = (
+        ("unchanged", None, True, initial),
+        ("body", ("helper.c", "return 0;", "return 0+0;"), True, initial),
+        ("include", ("main.c", '#include "config.h"', '#include "extra.h"\n#include "config.h"'), False, extra),
+        ("declaration", ("Makefile", "main.c unused.h", "main.c unused.h config.h extra.h"), True, redundant),
+        ("flags", ("Makefile", "CFLAGS = -O0", "CFLAGS = -O1"), False, redundant),
+        ("header", ("config.h", "#define VALUE 1", '#include "extra.h"\n#define VALUE 1'), False, redundant),
+    )
+    fields = ("commit", "key", "actual", "declared", "findings")
+    previous = baseline
+    count = 0
+    with (output / "results.csv").open("w", newline="", encoding="utf-8") as results, \
+         (output / "performance-summary.csv").open("w", newline="", encoding="utf-8") as summary:
+        rows = csv.writer(results)
+        rows.writerow(("case", "repeat", "equal", "incremental_s", "full_s", "reused", "refreshed"))
+        timings = csv.writer(summary)
+        timings.writerow(("case", "n", "inc_median_s", "full_median_s", "inc_min_s", "inc_max_s",
+                          "full_min_s", "full_max_s", "full_over_inc"))
+        for case, change, reuse, expected in cases:
+            if change is not None:
+                name, before, after = change
+                path = project / name
+                original = path.read_text(encoding="utf-8")
+                updated = original.replace(before, after, 1)
+                assert updated != original, f"{case}: 样例缺少预期的修改位置"
+                path.write_text(updated, encoding="utf-8")
+                commit(project, case)
+
+            inc_times, full_times = [], []
+            for repeat in range(1, 6):
+                incremental = scan(project, previous)
+                full = scan(project)
+                differences = [field for field in fields if incremental[field] != full[field]]
+                save(output / f"{case}-r{repeat}-incremental.json", incremental)
+                save(output / f"{case}-r{repeat}-full.json", full)
+                rows.writerow((case, repeat, not differences, incremental["elapsed_s"], full["elapsed_s"],
+                               len(incremental["reused"]), len(incremental["refreshed"])))
+                assert not differences, f"{case} 第 {repeat} 次增量与全量不一致: {', '.join(differences)}"
+                assert incremental["reused"] == (list(TARGETS) if reuse else []), f"{case}: 复用目标不符"
+                assert incremental["refreshed"] == ([] if reuse else list(TARGETS)), f"{case}: 刷新目标不符"
+                findings = {(f["type"], f["target"], f["dependency"]) for f in incremental["findings"]}
+                assert findings == expected, f"{case}: 当前发现与独立预期不符"
+                inc_times.append(incremental["elapsed_s"])
+                full_times.append(full["elapsed_s"])
+                count += 1
+
+            inc_median, full_median = median(inc_times), median(full_times)
+            timings.writerow((case, len(inc_times), inc_median, full_median, min(inc_times), max(inc_times),
+                              min(full_times), max(full_times), full_median / inc_median))
+            save(output / f"{case}.json", incremental)
+            # 同一场景的五次测量共用上一场景基线，避免变成测量当前状态复用。
+            previous = incremental
+
+    dynamic = build_baseline(project, output / "final-buildchecker")
+    assert all(dynamic[field] == previous[field] for field in fields), "BuildChecker 动态重检与最终扫描不一致"
+    return count
+
+
 def demo(stage, output):
     output = Path(output)
     if output.exists():
@@ -32,6 +98,7 @@ def demo(stage, output):
     output.mkdir(parents=True)
     project = output / "project"
     fixture(project)
+    gate = {"stage": stage, "track": "A", "passed": True}
     if stage == "e8":
         baseline = build_baseline(project, output / "buildchecker")
         save(output / "baseline.json", baseline)
@@ -73,17 +140,19 @@ def demo(stage, output):
         assert sorted(three["resolved"]) == [["MISSING", "main.o", "config.h"], ["MISSING", "main.o", "extra.h"]]
         assert three["findings"] == [{"type": "REDUNDANT", "target": "main.o", "dependency": "unused.h"}]
         save(output / "C3.json", three)
+    elif stage == "e10":
+        gate["rows"] = run_e10(project, output)
     else:
         raise ValueError("UNSUPPORTED_STAGE")
     (output / "sample-history.txt").write_text(run(["git", "log", "--reverse", "--format=%H %s"], project), encoding="utf-8")
     run(["git", "bundle", "create", str((output / "sample-history.bundle").resolve()), "--all"], project)
-    save(output / "gate.json", {"stage": stage, "track": "A", "passed": True})
+    save(output / "gate.json", gate)
 
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["e8", "e9"])
+    parser.add_argument("stage", choices=["e8", "e9", "e10"])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     demo(args.stage, args.out)

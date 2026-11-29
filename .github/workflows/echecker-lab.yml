@@ -37,6 +37,9 @@ jobs:
       - name: Run C0 to C3 updates and independent assertions
         run: python3 scripts/echecker/lab.py e9 --image buildchecker-lab:ci --out work/echecker/ci-e9
 
+      - name: Compare incremental and full scans and run dynamic recheck
+        run: python3 scripts/echecker/lab.py e10 --image buildchecker-lab:ci --out work/echecker/ci-e10
+
       - name: Upload experiment evidence
         if: always()
         uses: actions/upload-artifact@v4

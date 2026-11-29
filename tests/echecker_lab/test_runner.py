@@ -45,6 +45,15 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(code, 7)
         self.assertEqual(json.loads((output / "invocation.json").read_text())["exit_code"], 7)
 
+    def test_e10_enables_dynamic_trace_and_preserves_runner_failure(self):
+        code, output, run = self.run_stage("e10", runner_code=7)
+        command = run.call_args_list[1].args[0]
+        self.assertIn("SYS_PTRACE", command)
+        self.assertIn("sha256:fixed", command)
+        self.assertEqual(command[-3:], ["e10", "--out", "/evidence/result"])
+        self.assertEqual(code, 7)
+        self.assertEqual(json.loads((output / "invocation.json").read_text())["exit_code"], 7)
+
     def test_missing_image_does_not_start_experiment(self):
         code, output, run = self.run_stage("e8", inspect_code=1)
         self.assertEqual(code, 1)
