@@ -1,0 +1,69 @@
+{
+  "student": "管泽昊",
+  "student_id": "241830149",
+  "server": "ecs-devops-05a",
+  "source_commit": "a1e9cb8de381b59e3da3bc797132eb3be6315e6e",
+  "checks": {
+    "e11-a": {
+      "status": "SUCCEEDED",
+      "job_id": "job-d975c6f71b9940558540445c56e0f687",
+      "trace_id": "trace-7adeac312a1e426ca1019e67efd278c0",
+      "base_commit": "53d99cccfa6ccd03f47218e95f0e6f1f29b26e74",
+      "target_commit": "bcea4d5f9a7451391f426be205cf1e06548da0c6",
+      "artifacts_verified": 85
+    },
+    "e11-b-retry": {
+      "status": "SUCCEEDED",
+      "job_id": "job-6c9d6e4b71f540839862131a4d28379a",
+      "trace_id": "trace-f36dac2445764d218b643362f3266200",
+      "base_commit": "53d99cccfa6ccd03f47218e95f0e6f1f29b26e74",
+      "target_commit": "bcea4d5f9a7451391f426be205cf1e06548da0c6",
+      "artifacts_verified": 96
+    },
+    "e12": {
+      "status": "SUCCEEDED",
+      "job_id": "job-c6710086403c458991edf62bb30656a5",
+      "trace_id": "trace-4fc95d359c53421e950ec93bd1c68b5e",
+      "base_commit": "53d99cccfa6ccd03f47218e95f0e6f1f29b26e74",
+      "target_commit": "bcea4d5f9a7451391f426be205cf1e06548da0c6",
+      "artifacts_verified": 156
+    },
+    "e12-team": {
+      "status": "SUCCEEDED",
+      "job_id": "job-6a9b54331888409481a207dea3a18389",
+      "trace_id": "trace-7689f4ca3de543c788c4d3ce19048282",
+      "base_commit": "a0d0b56d0eb169bed6cf069db4041abb86db2be2",
+      "target_commit": "a1e9cb8de381b59e3da3bc797132eb3be6315e6e",
+      "artifacts_verified": 2342
+    },
+    "e11-personal-helper": {
+      "status": "SUCCEEDED",
+      "job_id": "job-e04d0a3b4a83443486636e73bf8fba24",
+      "trace_id": "trace-a70f1a9310b34602884ef440979141c9",
+      "base_commit": "a0d0b56d0eb169bed6cf069db4041abb86db2be2",
+      "target_commit": "a1e9cb8de381b59e3da3bc797132eb3be6315e6e",
+      "artifacts_verified": 2271
+    },
+    "e10": {
+      "stage": "e10",
+      "track": "A",
+      "passed": true,
+      "rows": 30
+    },
+    "final-e10": {
+      "stage": "e10",
+      "track": "A",
+      "passed": true,
+      "rows": 30
+    }
+  },
+  "restart": {
+    "schema_version": "e11e12-1",
+    "job_id": "job-167f7c48d6d04a22bb41d70ef0ff8ab2",
+    "status": "SUCCEEDED",
+    "idempotency_key": "241830149-1795962875814554214",
+    "request_hash": "8ffec3444632dfebc7191757da2860f7aa648b8fdb3264ae474dde71023d9aa0",
+    "trace_id": "trace-add34feaeba946f9b86142fbeeb51bcd"
+  },
+  "expected_stale_report_rejected": true
+}

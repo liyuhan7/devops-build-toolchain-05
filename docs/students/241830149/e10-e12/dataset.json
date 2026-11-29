@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/liyuhan7/devops-build-toolchain-05",
+  "project_subdir": "fixtures/e11e12-241830149",
+  "source_kind": "team-maintained teaching subproject",
+  "original_source_path": "fixtures/echecker",
+  "upstream_commit": "416dfba388f73ce9f04e9018277a846818089132",
+  "base_commit": "a0d0b56d0eb169bed6cf069db4041abb86db2be2",
+  "target_commit": "a1e9cb8de381b59e3da3bc797132eb3be6315e6e",
+  "change": "helper.c reads EXTRA from extra.h; missing helper.o -> extra.h declaration",
+  "limits": "two C files and explicit Make rules; not full fzy repository validation"
+}
