@@ -1,0 +1,28 @@
+{
+  "direct": {
+    "version_and_report": true,
+    "draft_replay": true,
+    "stage_chain": true,
+    "repair": true,
+    "recheck": true,
+    "patch_identity": true,
+    "source_preserved": true,
+    "artifact_hashes": true
+  },
+  "mixed": {
+    "version_and_report": true,
+    "draft_replay": true,
+    "stage_chain": true,
+    "repair": true,
+    "recheck": true,
+    "patch_identity": true,
+    "source_preserved": true,
+    "artifact_hashes": true
+  },
+  "stale": {
+    "rejected": true,
+    "before_draft": true,
+    "report_hash_valid": true,
+    "source_preserved": true
+  }
+}
