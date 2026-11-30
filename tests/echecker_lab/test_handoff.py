@@ -73,6 +73,56 @@ class HandoffTests(unittest.TestCase):
                 self.assertEqual(len(payload), artifact["bytes"])
 
     @unittest.skipUnless(shutil.which("gcc") and shutil.which("git"), "需要 GCC 与 Git")
+    def test_e11_scans_committed_target_even_when_source_workspace_is_dirty(self):
+        project = self.output / "project"
+        self.output.mkdir()
+        scenarios.fixture(project)
+        base = core.run(["git", "rev-parse", "HEAD"], project).strip()
+        source = project / "main.c"
+        original = source.read_text(encoding="utf-8")
+        source.write_text('#include "extra.h"\n' + original, encoding="utf-8")
+        target = scenarios.commit(project, "include extra.h")
+        source.write_text(original, encoding="utf-8")
+        head = scenarios.commit(project, "remove extra.h")
+        dirty = '#include "uncommitted.h"\n' + original
+        source.write_text(dirty, encoding="utf-8")
+        (project / "uncommitted.h").write_text("#define UNCOMMITTED 1\n", encoding="utf-8")
+
+        with patch.object(core, "full_check", side_effect=self.collect):
+            handoff.run_e11(project, self.output, base, target)
+
+        result = json.loads((self.output / "result.json").read_bytes())
+        report = json.loads((self.output / "incremental-report.json").read_bytes())
+        self.assertEqual(result["status"], "SUCCEEDED")
+        self.assertEqual(report["commit"], target)
+        self.assertEqual(report["actual"]["main.o"], ["config.h", "extra.h", "main.c"])
+        self.assertEqual(core.run(["git", "rev-parse", "HEAD"], project).strip(), head)
+        self.assertEqual(source.read_text(encoding="utf-8"), dirty)
+        self.assertTrue((project / "uncommitted.h").is_file())
+
+    @unittest.skipUnless(shutil.which("gcc") and shutil.which("git"), "需要 GCC 与 Git")
+    def test_e11_rejects_equal_and_non_ancestor_commits_before_collection(self):
+        for name in ("same", "reverse"):
+            output = self.output / name
+            project = output / "project"
+            output.mkdir(parents=True)
+            scenarios.fixture(project)
+            old = core.run(["git", "rev-parse", "HEAD"], project).strip()
+            source = project / "main.c"
+            text = source.read_text(encoding="utf-8").replace("VALUE+helper()", "VALUE+helper()+0")
+            source.write_text(text, encoding="utf-8")
+            new = scenarios.commit(project, "body change")
+            source.write_text('#include "extra.h"\n' + text, encoding="utf-8")
+            with self.subTest(name=name), patch.object(core, "full_check", side_effect=self.collect) as full_check:
+                with self.assertRaisesRegex(handoff.HandoffError, "INVALID_COMMIT_RELATION"):
+                    handoff.run_e11(project, output, new, new if name == "same" else old)
+                full_check.assert_not_called()
+                result = json.loads((output / "result.json").read_bytes())
+                self.assertEqual(result["status"], "FAILED")
+                self.assertEqual(result["error"]["code"], "INVALID_COMMIT_RELATION")
+                self.assertFalse((output / "incremental-check.json").exists())
+
+    @unittest.skipUnless(shutil.which("gcc") and shutil.which("git"), "需要 GCC 与 Git")
     def test_disagreement_retains_evidence_and_does_not_publish_success(self):
         def omit_a_finding(project, baseline):
             scanned = core.scan(project, baseline)

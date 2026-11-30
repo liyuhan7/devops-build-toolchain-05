@@ -76,20 +76,36 @@ def run_e11(project, output, base_commit, target_commit):
               "base_commit": base_commit, "target_commit": target_commit}
     save(output / "request.json", request)
     try:
-        # 独立检出 C0，让历史构建与目标构建分别保留完整证据。
+        for revision in (base_commit, target_commit):
+            resolved = run(["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"], project).strip()
+            if resolved != revision:
+                raise HandoffError("INVALID_COMMIT_SHA")
+        if base_commit == target_commit:
+            raise HandoffError("INVALID_COMMIT_RELATION")
+        ancestry = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", base_commit, target_commit],
+            cwd=project, capture_output=True, timeout=30,
+        )
+        if ancestry.returncode == 1:
+            raise HandoffError("INVALID_COMMIT_RELATION")
+        ancestry.check_returncode()
+
+        # 从提交对象构建快照，避免源工作区的文件进入阶段产物。
         base_project = output / "base-project"
-        run(["git", "clone", "--local", "--no-hardlinks", "--no-checkout",
-             "./" + project.name, base_project.name], output)
-        run(["git", "checkout", "--detach", base_commit], base_project)
+        target_project = output / "target-project"
+        for snapshot, revision in ((base_project, base_commit), (target_project, target_commit)):
+            run(["git", "clone", "--local", "--no-hardlinks", "--no-checkout",
+                 str(project.resolve()), snapshot.name], output)
+            run(["git", "checkout", "--detach", revision], snapshot)
 
         baseline = build_baseline(base_project, output / "baseline-full")
         save(output / "baseline-cache.json", baseline)
         raw = json.loads((output / "baseline-full/findings.json").read_bytes())
         write_stage(output, result, "full-check", base_commit, raw, BASELINE_FILES)
 
-        incremental = scan(project, read_baseline(output, result))
+        incremental = scan(target_project, read_baseline(output, result))
         save(output / "incremental-report.json", incremental)
-        reference = build_baseline(project, output / "target-full")
+        reference = build_baseline(target_project, output / "target-full")
         if incremental["commit"] != target_commit or reference["commit"] != target_commit:
             raise HandoffError("STALE_REPORT")
         if any(incremental[key] != reference[key] for key in ("key", "actual", "declared")):

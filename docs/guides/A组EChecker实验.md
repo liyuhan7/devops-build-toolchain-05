@@ -335,7 +335,7 @@ E11_OUT="$LAB_RUN/e11/evidence/result"
 cat "$E11_OUT/result.json"
 ```
 
-入口使用 `fixtures/echecker/` 建立两个实际样例提交。C0 的缺失依赖是 `config.h`，冗余依赖是 `unused.h`。C1 在 `main.c` 中引用 `extra.h`，保持原有 Makefile 声明。`request.json` 记录 `project/` 和两个完整 SHA，两个阶段均在独立的 BuildChecker 构建副本内采集。
+入口使用 `fixtures/echecker/` 建立两个实际样例提交。C0 的缺失依赖是 `config.h`，冗余依赖是 `unused.h`。C1 在 `main.c` 中引用 `extra.h`，保持原有 Makefile 声明。`request.json` 记录 `project/` 和两个完整 SHA。E11 按 SHA 分别检出 `base-project/` 和 `target-project/`，仅使用已提交的内容。若目标与基线相同，或目标不是基线的后续提交，采集前返回 `INVALID_COMMIT_RELATION`。
 
 | 文件或目录 | 核对内容 |
 |---|---|

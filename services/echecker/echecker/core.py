@@ -54,6 +54,12 @@ def findings_for(actual, declared):
             for finding in result["findings"]]
 
 
+def preprocessor_directives(text):
+    # GCC 先拼接反斜杠续行，再识别预处理指令。
+    logical_text = re.sub(r"\\[ \t\f\v]*\n", "", text)
+    return [line for line in logical_text.split("\n") if line.lstrip().startswith("#")]
+
+
 def scan(project, old=None):
     project = Path(project).resolve()
     started = time.perf_counter()
@@ -65,8 +71,7 @@ def scan(project, old=None):
     # 所有本地预处理指令和配置共同决定缓存是否可复用。
     files = {p.name: p.read_text(encoding="utf-8") for p in sorted(project.iterdir())
              if p.suffix in (".c", ".h")}
-    key = {"directives": {name: [line for line in text.splitlines() if line.lstrip().startswith("#")]
-                          for name, text in files.items()},
+    key = {"directives": {name: preprocessor_directives(text) for name, text in files.items()},
            "recipes": [line for line in (project / "Makefile").read_text(encoding="utf-8").splitlines()
                        if line.startswith("\t")],
            "flags": flags, "compiler": run(["gcc", "--version"], project).splitlines()[0]}

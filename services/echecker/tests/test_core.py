@@ -58,6 +58,26 @@ class IncrementalTests(unittest.TestCase):
         self.assertEqual(set(result["refreshed"]), {"main.o", "helper.o"})
         self.assertEqual(result["actual"]["main.o"], ["config.h", "extra.h", "main.c"])
 
+    def test_continued_include_change_matches_full_scan(self):
+        source = self.project / "main.c"
+        directive = '#include \\\n'
+        text = source.read_text(encoding="utf-8").replace('#include "config.h"', directive + '    "config.h"')
+        source.write_text(text.replace("VALUE+helper()", "helper()"), encoding="utf-8")
+        commit(self.project, "continued include")
+        old = core.scan(self.project)
+
+        source.write_text(source.read_text(encoding="utf-8").replace('"config.h"', '"extra.h"'), encoding="utf-8")
+        commit(self.project, "switch continued include")
+        result = core.scan(self.project, old)
+        full = core.scan(self.project)
+
+        for key in ("actual", "declared", "findings"):
+            self.assertEqual(result[key], full[key])
+        self.assertEqual(result["actual"]["main.o"], ["extra.h", "main.c"])
+        self.assertEqual(result["added"], [["MISSING", "main.o", "extra.h"]])
+        self.assertEqual(result["resolved"], [["MISSING", "main.o", "config.h"]])
+        self.assertEqual(result["refreshed"], ["main.o", "helper.o"])
+
     def test_declaration_repair_reuses_graph_and_resolves_both_missing(self):
         source = self.project / "main.c"
         source.write_text('#include "extra.h"\n' + source.read_text())
