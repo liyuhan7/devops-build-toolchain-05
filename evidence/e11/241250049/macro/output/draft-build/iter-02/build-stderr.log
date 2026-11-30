@@ -1,0 +1,43 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 481B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for m.daocloud.io/docker.io/library/python:3.13-slim@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM m.daocloud.io/docker.io/library/python:3.13-slim@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f
+#4 resolve m.daocloud.io/docker.io/library/python:3.13-slim@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 163B done
+#5 DONE 0.0s
+
+#6 [3/5] COPY main.c helper.c config.h extra.h unused.h Makefile ./
+#6 CACHED
+
+#7 [4/5] RUN sed -i 's|http://deb.debian.org|https://mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources && apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [2/5] WORKDIR /work
+#8 CACHED
+
+#9 [5/5] RUN make app
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:ebe29c46d1bf760cfb972deb262a95d018fbfb40db69c9dbcd67e7f70cfdb159 done
+#10 exporting config sha256:e3af643c6b5e5a34b3f063f0d4df152dd2f923f6129e234578165229fbb41224 done
+#10 exporting attestation manifest sha256:39b9377815694206b25fc0c69cb8e426eea6e5c6d1a93daa0b78b2ebd8e994f9 0.0s done
+#10 exporting manifest list sha256:698c94334b31db44eed4e567fceec34ce083af54ef1be7c136d191eaec7024a5
+#10 exporting manifest list sha256:698c94334b31db44eed4e567fceec34ce083af54ef1be7c136d191eaec7024a5 0.0s done
+#10 naming to docker.io/library/e6-draft-replay:b505646a4d474f6bb1155ec0f816cf61-2 done
+#10 unpacking to docker.io/library/e6-draft-replay:b505646a4d474f6bb1155ec0f816cf61-2 done
+#10 DONE 0.1s
