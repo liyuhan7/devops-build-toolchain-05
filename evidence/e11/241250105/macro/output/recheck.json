@@ -1,0 +1,54 @@
+{
+  "schema_version": "e11e12-1",
+  "kind": "recheck",
+  "job_id": "job-36aada15bfb54f3c8e005e08dcfc8c71",
+  "trace_id": "trace-6b275b49b2424531864f24ea0621c926",
+  "commit": "def7c3cc105094ecd6627c54637caad941a9300d",
+  "status": "SUCCEEDED",
+  "data": {
+    "validation": {
+      "accepted": true,
+      "checks": {
+        "patch_applies": true,
+        "build": true,
+        "test": true,
+        "header_change": true,
+        "no_missing": true
+      },
+      "error": null,
+      "source_unchanged": false,
+      "rollback": false
+    },
+    "findings": [
+      {
+        "type": "REDUNDANT",
+        "target": "main.o",
+        "dependency": "unused.h",
+        "evidence": [
+          {
+            "source": "make_database",
+            "artifact": "make-db.txt",
+            "line": 1054,
+            "declaration": "main.o: main.c unused.h config.h extra.h"
+          }
+        ],
+        "scope": "Not observed in this recipe job under this build configuration"
+      }
+    ],
+    "patch_sha256": "01ab2599b9d24fbfbe9f1f79d3c0448cc1dc5f986c9425397d5ed377929018d6",
+    "workspace_digest": "899901187eb82a0c19b0145346bc0b87b0195926dcfa1e0ea59247ab3c80d7a1",
+    "patched_makefile_sha256": "864dc49380fb254ad95c92f9be84df618b03ad3757f7eb1cfc4da40e7778d5f5"
+  },
+  "artifacts": [
+    {
+      "uri": "artifact://job-36aada15bfb54f3c8e005e08dcfc8c71/validation/validation.json",
+      "sha256": "0aedd844e45d87669ff3c7ad42fcb15414453a14882df2fa6335997367390c37",
+      "bytes": 223
+    },
+    {
+      "uri": "artifact://job-36aada15bfb54f3c8e005e08dcfc8c71/final-full/findings.json",
+      "sha256": "530cf1cf86f477bf339e0e5502feb3af32c375beba576bfbdbef20cfa58980a3",
+      "bytes": 2198
+    }
+  ]
+}

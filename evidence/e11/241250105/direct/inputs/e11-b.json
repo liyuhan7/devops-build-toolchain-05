@@ -1,0 +1,11 @@
+{
+  "mode": "e11-b",
+  "repo": "data/integration-sample/repo",
+  "base": "3fae0ec78e394055efc2ee697f1cf2631870c586",
+  "target": "1656e240ede8067920a248b03d60df95ab5c7a97",
+  "candidate": "data/integration-sample/candidate.Dockerfile",
+  "fixed_report": "data/integration-sample/fixed-md.json",
+  "fixed_report_sha256": "cc26083cf2875b5ecec6e12606286f5f157108c7d69082c834ef9e4fcc8bfa82",
+  "expected_output": "1",
+  "build_timeout": 600
+}
