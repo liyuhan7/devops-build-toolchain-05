@@ -1,0 +1,63 @@
+IMAGE=course-e11-b:241250049
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.e11
+#1 transferring dockerfile: 2.05kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for m.daocloud.io/docker.io/library/python@sha256:f82c96458eedc847b233e582eb31336f4954b39cae020b6dcf5b3ed0e5cbcd74
+#2 DONE 0.0s
+
+#3 [internal] load metadata for m.daocloud.io/docker.io/library/docker@sha256:9190b0613792e658a7783cf14b2d5ace5941bb68ede7276922ea36ee457d76ad
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 119B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/9] FROM m.daocloud.io/docker.io/library/python@sha256:f82c96458eedc847b233e582eb31336f4954b39cae020b6dcf5b3ed0e5cbcd74
+#5 resolve m.daocloud.io/docker.io/library/python@sha256:f82c96458eedc847b233e582eb31336f4954b39cae020b6dcf5b3ed0e5cbcd74 0.1s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 111.29kB 0.0s done
+#6 DONE 0.1s
+
+#7 [docker-cli 1/1] FROM m.daocloud.io/docker.io/library/docker@sha256:9190b0613792e658a7783cf14b2d5ace5941bb68ede7276922ea36ee457d76ad
+#7 resolve m.daocloud.io/docker.io/library/docker@sha256:9190b0613792e658a7783cf14b2d5ace5941bb68ede7276922ea36ee457d76ad 0.1s done
+#7 DONE 0.1s
+
+#8 [stage-1 4/9] RUN if [ -n "https://mirrors.aliyun.com" ]; then       sed -i "s|http://deb.debian.org|https://mirrors.aliyun.com|g" /etc/apt/sources.list.d/debian.sources;     fi  && apt-get update  && apt-get install -y --no-install-recommends gcc make libc6-dev strace git  && rm -rf /var/lib/apt/lists/*  && dpkg-query -W -f='${Package}=${Version}\n' gcc make libc6-dev strace git > /opt/toolchain.lock  && echo "docker-cli=$(docker --version)" >> /opt/toolchain.lock  && echo "python3=$(python3 -c 'import platform; print(platform.python_version())')" >> /opt/toolchain.lock
+#8 CACHED
+
+#9 [stage-1 5/9] COPY requirements-dev.lock requirements-contracts.lock /tmp/
+#9 CACHED
+
+#10 [stage-1 6/9] RUN if [ -n "https://mirrors.aliyun.com/pypi/simple/" ]; then       pip install --no-cache-dir --require-hashes -i "https://mirrors.aliyun.com/pypi/simple/" -r /tmp/requirements-dev.lock;     else       pip install --no-cache-dir --require-hashes -r /tmp/requirements-dev.lock;     fi  && pip freeze | sed 's/^/pip:/' >> /opt/toolchain.lock
+#10 CACHED
+
+#11 [stage-1 7/9] RUN useradd --create-home --uid 10001 app && install -d -o app -g app /repo
+#11 CACHED
+
+#12 [stage-1 2/9] COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+#12 CACHED
+
+#13 [stage-1 3/9] COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/local/libexec/docker/cli-plugins/docker-buildx
+#13 CACHED
+
+#14 [stage-1 8/9] WORKDIR /repo
+#14 CACHED
+
+#15 [stage-1 9/9] COPY --chown=app:app . /repo/
+#15 DONE 0.2s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 0.2s done
+#16 exporting manifest sha256:bcdfe25c626ebe73c2a8297c8594cecfa8cca3121fb15fe781137ceee2bacdff done
+#16 exporting config sha256:26b8fbdf7fa984a28100788d65c1b1f03a5384f94c28762d27af913b4e18750b done
+#16 exporting attestation manifest sha256:b635f58aa3ae1825d1de6db08c94fa9b965048a46f31360da720bdac3d482c25 0.0s done
+#16 exporting manifest list sha256:fa65db24338a14ae24f290aec6ed027f83092dcf1cf25754d76a731726031617 done
+#16 naming to docker.io/library/course-e11-b:241250049 done
+#16 unpacking to docker.io/library/course-e11-b:241250049 0.1s done
+#16 DONE 0.4s
