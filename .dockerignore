@@ -3,6 +3,7 @@
 !.env.example
 .git
 work
+data
 *.pem
 *.key
 __pycache__

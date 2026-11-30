@@ -33,5 +33,9 @@ coverage/
 
 # E4 个人运行证据和密钥文件。
 /work/
+/evidence/e11/
+/data/integration-sample/
+/data/integration-macro/
+/data/integration-mixed/
 *.pem
 *.key

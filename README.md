@@ -32,6 +32,7 @@ MDFixer        对已验证的 MISSING Finding 生成修复并重新检查
 | [`fixtures/e3/`](fixtures/e3/) | 测试基线：固定上游版本、故障与变更样本、人工预期 |
 | [`evidence/`](evidence/) | 端到端串联记录与实际运行证据 |
 | [`scripts/`](scripts/) | 契约校验、基线复跑与证据整理脚本 |
+| [`scripts/mdfixer/e11.py`](scripts/mdfixer/e11.py) | B 组 E11 轨道集成入口，串联 DRAFT、固定 MD 和 MDFixer |
 | [`tests/`](tests/) | 契约语义与基线推导的回归测试 |
 | [`services/buildchecker/`](services/buildchecker/) | A 组教学依赖检测器、环境冒烟和服务测试 |
 | [`scripts/buildchecker/`](scripts/buildchecker/) | A 组原始采集、检测、修复复检和完整场景验证 |
@@ -109,6 +110,8 @@ E5 失败复现与候选溯源、E6 同镜像验证及 E7 五场景门禁见 [B 
 E8-E10 的 B 组 MDFixer 教学实现位于 [services/mdfixer/](services/mdfixer/)；运行入口与阶段流程位于 [scripts/mdfixer/](scripts/mdfixer/)，回归测试位于 [tests/mdfixer_lab/](tests/mdfixer_lab/)。MDFixer 使用自己的 Dockerfile 和质量门禁，修复后调用项目已有 [BuildChecker](services/buildchecker/) 作重检。证据写入各成员自己的 work/ 子目录。
 
 操作方式与教学 profile、生产接口契约之间的边界见 [B 组 MDFixer 实验说明](docs/guides/B组MDFixer实验.md)。
+
+E11-B 组内集成的构建、测试、样例生成与复跑命令见 [B 组 E11 轨道集成指南](docs/guides/B组E11轨道集成.md)。该流程保留 E8–E10 的教学服务实现，并单独输出阶段报告与校验摘要。
 
 ## 持续集成
 
