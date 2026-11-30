@@ -1,0 +1,62 @@
+name: E12 Integration
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/e12-integration.yml"
+      - "fixtures/e12/**"
+      - "fixtures/echecker/**"
+      - "fixtures/e3/echecker/**"
+      - "scripts/e12/**"
+      - "scripts/echecker/**"
+      - "scripts/mdfixer/e11_pipeline.py"
+      - "scripts/buildchecker/runtime.py"
+      - "services/buildchecker/**"
+      - "services/draft/**"
+      - "services/echecker/**"
+      - "services/mdfixer/**"
+      - "tests/e12/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: e12-integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check handoff and API contracts
+        run: python3 -m unittest discover -s tests/e12 -v
+      - name: Run real five-stage API and independent B consumption for both projects
+        shell: bash
+        run: |
+          python3 -m scripts.e12.lab prepare
+          python3 -m scripts.e12.lab prepare --project fzy
+          python3 -m scripts.e12.lab serve > work/e12/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8080/health
+          for PROJECT in sample fzy; do
+            REQUEST="work/e12/input/$PROJECT/e12.json"
+            python3 -m scripts.e12.check_api --request "$REQUEST" --out "work/e12/client-$PROJECT"
+            python3 -m scripts.e12.lab consume --request "$REQUEST" \
+              --handoff "work/e12/client-$PROJECT" --out "work/e12/b-consume-$PROJECT"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e12-integration-evidence
+          path: |
+            work/e12/server.log
+            work/e12/client-*/
+            work/e12/api-jobs/*/evidence/
+            work/e12/b-consume-*/
+          retention-days: 14

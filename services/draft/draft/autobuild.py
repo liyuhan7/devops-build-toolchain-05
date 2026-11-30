@@ -68,7 +68,8 @@ def classify_failure(text):
         return "INFRASTRUCTURE"
     return "OTHER_BUILD_ERROR"
 
-def auto_build(fixture, candidate, output, expected_output, timeout=300, verify_timeout=30):
+def auto_build(fixture, candidate, output, expected_output, timeout=300, verify_timeout=30, *,
+               broken_dockerfile=None):
     if os.name != "posix":
         raise ValueError("Run inside the Linux service container")
     fixture, candidate, output = Path(fixture).resolve(), Path(candidate).resolve(), Path(output).resolve()
@@ -83,7 +84,8 @@ def auto_build(fixture, candidate, output, expected_output, timeout=300, verify_
     if any(p.is_symlink() for p in fixture.rglob("*")):
         raise ValueError("Symlink fixtures are unsupported")
     text = candidate.read_text(encoding="utf-8")
-    baseline = prepare_candidate((fixture / "Dockerfile.broken").read_text(encoding="utf-8"), text)
+    broken = Path(broken_dockerfile) if broken_dockerfile is not None else fixture / "Dockerfile.broken"
+    baseline = prepare_candidate(broken.read_text(encoding="utf-8"), text)
     output.mkdir(parents=True, exist_ok=True)
     run_id = uuid.uuid4().hex
     candidate_bytes = candidate.read_bytes()

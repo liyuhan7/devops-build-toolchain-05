@@ -1,0 +1,5 @@
+FROM python:3.13-slim
+WORKDIR /work
+COPY . .
+RUN make CC=gcc
+CMD ["sh", "-c", "printf 'apple\\nbanana\\n' | ./fzy -e apple"]

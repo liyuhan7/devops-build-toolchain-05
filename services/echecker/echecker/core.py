@@ -1,6 +1,7 @@
 """预处理指令与配置驱动的依赖图复用，受限于课程显式 Make 样例。"""
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import time
@@ -66,8 +67,6 @@ def scan(project, old=None):
     declared, flags = declarations(project)
     if flags not in ("-O0", "-O1", "-O0 -DMODE=1"):
         raise ValueError("UNSUPPORTED_FLAGS")
-    if old is not None and (old.get("profile") != PROFILE or old.get("schema_version") != "echecker-teaching-1"):
-        raise ValueError("INVALID_BASELINE_PROFILE")
     # 所有本地预处理指令和配置共同决定缓存是否可复用。
     files = {p.name: p.read_text(encoding="utf-8") for p in sorted(project.iterdir())
              if p.suffix in (".c", ".h")}
@@ -75,20 +74,29 @@ def scan(project, old=None):
            "recipes": [line for line in (project / "Makefile").read_text(encoding="utf-8").splitlines()
                        if line.startswith("\t")],
            "flags": flags, "compiler": run(["gcc", "--version"], project).splitlines()[0]}
+    commands = {target: ["gcc", *flags.split(), "-MM", "-MT", target, source]
+                for target, source in TARGETS.items()}
+    return scan_dependencies(project, old, PROFILE, key, commands, declared, started)
+
+
+def scan_dependencies(project, old, profile, key, commands, declared, started):
+    if old is not None and (old.get("profile") != profile or old.get("schema_version") != "echecker-teaching-1"):
+        raise ValueError("INVALID_BASELINE_PROFILE")
     actual, reused, refreshed = {}, [], []
-    for target, source in TARGETS.items():
+    for target, command in commands.items():
         if old and old["key"] == key and target in old["actual"]:
             actual[target] = list(old["actual"][target])
             reused.append(target)
         else:
-            output = run(["gcc", *flags.split(), "-MM", "-MT", target, source], project)
-            actual[target] = sorted(set(output.replace("\\\n", " ").split(":", 1)[1].split()))
+            output = run(command, project)
+            dependencies = output.replace("\\\n", " ").split(":", 1)[1].split()
+            actual[target] = sorted({posixpath.normpath(path) for path in dependencies})
             refreshed.append(target)
     findings = findings_for(actual, declared)
     identity = lambda items: {(f["type"], f["target"], f["dependency"]) for f in items}
     current = identity(findings)
     previous = identity(old["findings"]) if old else set()
-    return {"schema_version": "echecker-teaching-1", "profile": PROFILE,
+    return {"schema_version": "echecker-teaching-1", "profile": profile,
             "commit": run(["git", "rev-parse", "HEAD"], project).strip(), "key": key,
             "actual": actual, "declared": declared, "findings": findings,
             "added": [list(item) for item in sorted(current - previous)],
@@ -100,6 +108,10 @@ def build_baseline(project, evidence):
     """消费本仓库 BuildChecker 实采结果，并独立核对 GCC 对象目标投影。"""
     report = scan(project)
     raw = full_check(project, evidence)
+    return project_baseline(report, raw, evidence)
+
+
+def project_baseline(report, raw, evidence):
     if raw["status"] != "SUCCEEDED":
         raise ValueError("BUILDCHECKER_FAILED " + json.dumps(raw, ensure_ascii=False))
     evidence = Path(evidence)
@@ -107,11 +119,11 @@ def build_baseline(project, evidence):
     for label in ("actual", "declared"):
         edges = json.loads((evidence / (label + "-graph.json")).read_text(encoding="utf-8"))
         graphs[label] = {target: sorted({edge["dependency"] for edge in edges if edge["target"] == target})
-                         for target in TARGETS}
+                         for target in report["actual"]}
         if graphs[label] != report[label]:
             raise ValueError("BUILDCHECKER_GCC_GRAPH_MISMATCH " + label)
     projected = [{key: f[key] for key in ("type", "target", "dependency")}
-                 for f in raw["findings"] if f["target"] in TARGETS]
+                 for f in raw["findings"] if f["target"] in report["actual"]]
     if projected != report["findings"]:
         raise ValueError("BUILDCHECKER_GCC_FINDINGS_MISMATCH")
     report.update(graphs)
