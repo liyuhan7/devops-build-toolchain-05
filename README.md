@@ -1,6 +1,6 @@
 # devops-build-toolchain-05
 
-2026 DevOps 课程教学实验 05 组项目仓库。仓库定义构建工具链的公共数据契约与四段接口，提供固定 fzy 版本的可复现测试基线，并接入 A 组 BuildChecker、EChecker 与 B 组 DRAFT 教学实验入口。
+2026 DevOps 课程教学实验 05 组项目仓库。仓库定义构建工具链的公共数据契约与四段接口，提供固定 fzy 版本的可复现测试基线，并接入 A 组 BuildChecker、B 组 DRAFT 与 B 组 MDFixer 教学实验入口。
 
 ## 工具链
 
@@ -104,6 +104,11 @@ E5 失败复现与候选溯源、E6 同镜像验证及 E7 五场景门禁见 [B 
 ## A 组 EChecker 实验
 
 在 Linux 仓库根目录使用 `python3 scripts/echecker/lab.py` 执行 build、test、e8、e9、e10、e11，沿用现有 A 组镜像和根依赖。E11 用于 BuildChecker 基线交接与目标全量对照，各阶段运行和交付见 [A 组 EChecker 成员指南](docs/guides/A组EChecker实验.md) 和 [EChecker 说明](services/echecker/README.md)。E8—E10 个人报告、ADR 和 AI 使用记录放在 `docs/students/<学号>/e8-e10/`，原始证据在 `work/echecker/` 单独归档。模板为 [个人报告](docs/templates/echecker-report.md)、[ADR](docs/templates/echecker-adr.md) 和 [AI 使用记录](docs/templates/echecker-ai-usage.md)。
+## B 组 MDFixer 实验
+
+E8-E10 的 B 组 MDFixer 教学实现位于 [services/mdfixer/](services/mdfixer/)；运行入口与阶段流程位于 [scripts/mdfixer/](scripts/mdfixer/)，回归测试位于 [tests/mdfixer_lab/](tests/mdfixer_lab/)。MDFixer 使用自己的 Dockerfile 和质量门禁，修复后调用项目已有 [BuildChecker](services/buildchecker/) 作重检。证据写入各成员自己的 work/ 子目录。
+
+操作方式与教学 profile、生产接口契约之间的边界见 [B 组 MDFixer 实验说明](docs/guides/B组MDFixer实验.md)。
 
 ## 持续集成
 
@@ -116,6 +121,7 @@ E5 失败复现与候选溯源、E6 同镜像验证及 E7 五场景门禁见 [B 
 | [`buildchecker-lab.yml`](.github/workflows/buildchecker-lab.yml) | Pull Request、推送到 `main`、手动 | A 组镜像、服务测试、源码/历史/镜像扫描、8 场景门禁、错误预期拦截及实验产物上传；检查名 `e7-a-quality-gate` |
 | [`draft-lab.yml`](.github/workflows/draft-lab.yml) | Pull Request、推送到 `main`、手动 | B 组镜像、服务测试、E7 五场景门禁、错误预期拦截及实验产物上传 |
 | [`echecker-lab.yml`](.github/workflows/echecker-lab.yml) | Pull Request、推送到 `main`、手动 | 共用 A 组镜像与 BuildChecker 回归，EChecker E8—E11 实验及证据上传。检查名 `echecker-quality-gate` |
+| [`mdfixer-lab.yml`](.github/workflows/mdfixer-lab.yml) | 推送、Pull Request、手动 | B 组 MDFixer E8-E10 教学测试与阶段证据上传；检查名 `mdfixer-quality-gate` |
 
 ## 协作约定
 
