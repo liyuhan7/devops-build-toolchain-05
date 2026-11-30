@@ -1,7 +1,0 @@
-{
-  "source": "course-generated",
-  "style": "direct",
-  "base_commit": "6c71d7dff2d0375214cb7a439638072d0ff645ca",
-  "target_commit": "700be8e50c1f89cc8c29e82a01717acf86a3ac56",
-  "purpose": "E11-B 固定报告验收样例；真实项目另行记录来源与适配"
-}

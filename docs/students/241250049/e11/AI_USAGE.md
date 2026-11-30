@@ -3,5 +3,5 @@
 - 操作者：学号 `241250049`；日期：2026-11-30；分支：`student/241250049/e11`。
 - 使用工具：Codex。操作者要求依据课程操作手册完成 E11；Agent 阅读课程材料、仓库指南及两位成员的文件布局后，在服务器执行构建、测试、样例生成和实验运行。
 - AI 参与：规划 direct/macro 两套成功路径和内层提交过期的拒绝路径；新增 `tests/mdfixer_lab/test_e11_241250049.py`；整理个人证据、哈希清单、自动核验结果、报告和 ADR。DRAFT 候选来自课程样例回放，本轮未调用模型 API 生成候选。
-- 验证：教学镜像构建退出 0；direct 与 macro 均为 `SUCCEEDED`；内层 `data.commit` 过期请求退出 1 且返回 `STALE_REPORT`；完整测试 29 项通过；`evidence/e11/241250049/verification.json` 全部核验项为 true。
+- 验证：教学镜像构建退出 0；direct 与 macro 均为 `SUCCEEDED`；内层 `data.commit` 过期请求退出 1 且返回 `STALE_REPORT`；完整测试 29 项通过；服务器个人仓库 `evidence/e11/241250049/verification.json` 全部核验项为 true。
 - 人工决策与复核：实验范围和学号由操作者指定。Issue、提交、PR、Actions 和人工审核尚未产生，不在记录中预填；提交前仍需操作者复核个人文档与证据范围。

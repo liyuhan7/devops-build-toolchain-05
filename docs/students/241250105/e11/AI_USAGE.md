@@ -3,5 +3,5 @@
 - 操作者：陆泓（241250105）；日期：2026-11-29；分支：`student/241250105/e11`。
 - 使用工具：Codex。操作者提出完成个人 E11 实验；Agent 阅读课程 E11 手册和仓库指南后，在服务器执行构建、样例、运行和旧版本拒绝实验，并编写个人契约测试、证据清单、报告与 ADR。
 - AI 参与的具体内容：规划 direct/macro 两套运行；生成旧 commit 报告与请求；编写 `tests/mdfixer_lab/test_e11_241250105.py`；复制文本证据并计算 SHA；汇总运行结果和本文件。没有调用模型生成 DRAFT 候选；样例候选来自仓库教学样例生成器。
-- 验证：服务器镜像 `course-e11-b:241250105` 构建退出 0；direct 与 macro 运行均退出 0 且 `SUCCEEDED`；旧提交请求退出 1 且为 `STALE_REPORT`；容器内测试 27 项通过；`evidence/e11/241250105/verification.json` 的核验项全部为 true。
+- 验证：服务器镜像 `course-e11-b:241250105` 构建退出 0；direct 与 macro 运行均退出 0 且 `SUCCEEDED`；旧提交请求退出 1 且为 `STALE_REPORT`；容器内测试 27 项通过；服务器个人仓库 `evidence/e11/241250105/verification.json` 的核验项全部为 true。
 - 人工决策与复核：分支和任务范围由操作者指定。个人报告、ADR、代码与证据在提交或 PR 前仍需操作者复核；这里不预填人工审查、Actions 或他人贡献。
