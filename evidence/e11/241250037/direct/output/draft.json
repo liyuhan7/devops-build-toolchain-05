@@ -1,0 +1,89 @@
+{
+  "schema_version": "e11e12-1",
+  "kind": "draft",
+  "job_id": "job-67d4b8f5106d42fba5deb98a6c49344b",
+  "trace_id": "trace-9b12265cc2754b8c9d4c662b80e1861a",
+  "commit": "700be8e50c1f89cc8c29e82a01717acf86a3ac56",
+  "status": "SUCCEEDED",
+  "data": {
+    "status": "SUCCEEDED",
+    "detector": "DRAFT_TEACHING_REPLAY",
+    "trace_id": "e6-b-93328f875aaa48038c21b897e30c77f3",
+    "candidate_source": "Manual model response replay; no model/API call in this command",
+    "candidate_sha256": "abe443d72b43972dc775724fd5e8af72563883c08c1ec5b3bb1d5a6a8ffe0b0b",
+    "attempts": [
+      {
+        "iteration": 1,
+        "tag": "e6-draft-replay:93328f875aaa48038c21b897e30c77f3-1",
+        "command": [
+          "docker",
+          "build",
+          "--progress=plain",
+          "-f",
+          "/repo/work/e11-b-241250037-direct-20261130/draft-build/iter-01/Dockerfile",
+          "-t",
+          "e6-draft-replay:93328f875aaa48038c21b897e30c77f3-1",
+          "/repo/work/e11-b-241250037-direct-20261130/draft-build/project"
+        ],
+        "build_exit_code": 1,
+        "failure_class": "MISSING_MAKE"
+      },
+      {
+        "iteration": 2,
+        "tag": "e6-draft-replay:93328f875aaa48038c21b897e30c77f3-2",
+        "command": [
+          "docker",
+          "build",
+          "--progress=plain",
+          "-f",
+          "/repo/work/e11-b-241250037-direct-20261130/draft-build/iter-02/Dockerfile",
+          "-t",
+          "e6-draft-replay:93328f875aaa48038c21b897e30c77f3-2",
+          "/repo/work/e11-b-241250037-direct-20261130/draft-build/project"
+        ],
+        "build_exit_code": 0,
+        "image_id": "sha256:bb4d48501defc1acca48a87c9dc996f342c0c675c61ca1895235bc8831cdce80"
+      }
+    ],
+    "input_sha256": {
+      ".gitignore": "d7bfd39146ded6c9700eb81300e82345464db46cda1e775b8a114a811311bafe",
+      "Dockerfile.broken": "4f1fa7c08569a860ec7d12a8dfe2a8069e23416524be4dc02c87a364a901e0b9",
+      "Makefile": "9206301c23ce4cb93c3fc1434037e475cf69f53e132dc541f6028d05e30258b2",
+      "config.h": "ac32a92f4af359517c993d6e8583ea2d9b053c2ad171b4c602bc242894bd9696",
+      "extra.h": "5e20ae92639ee989af5638bd0308a6a86e71bdb4345f60b962ba9db7265e4f7c",
+      "helper.c": "90a60f959d215b0b91807c6dd2c94acf6684a9fe26629dc1591e9b2ea773d78c",
+      "main.c": "1e2e75d84a5a28f44438792dbb33ce888a09fad6597094d998ebaf34fa784312",
+      "unused.h": "3f7fec0991b34d614462e29b450c76638f07171936a12df337c578c2d1481b37"
+    },
+    "verification": {
+      "command": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--cpus",
+        "1",
+        "--memory",
+        "128m",
+        "--pids-limit",
+        "64",
+        "--cidfile",
+        "/repo/work/e11-b-241250037-direct-20261130/draft-build/verify-container-id.txt",
+        "sha256:bb4d48501defc1acca48a87c9dc996f342c0c675c61ca1895235bc8831cdce80"
+      ],
+      "exit_code": 0,
+      "expected_output": "1",
+      "actual_output": "1\n",
+      "output_matches": true
+    },
+    "elapsed_ms": 994
+  },
+  "artifacts": [
+    {
+      "uri": "artifact://job-67d4b8f5106d42fba5deb98a6c49344b/draft-build/result.json",
+      "sha256": "c0e74f6a5eb7ebc7db172ea883d8493b3c4d5957e94c258f3240aa2bda862a94",
+      "bytes": 2622
+    }
+  ]
+}

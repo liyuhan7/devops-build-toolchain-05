@@ -1,0 +1,40 @@
+{
+  "schema_version": "e11e12-1",
+  "kind": "repair",
+  "job_id": "job-d1abfa7931094ab6a069111395fb24c1",
+  "trace_id": "trace-4fde529914cb4900a264070f8ec16729",
+  "commit": "f91b51e93c0135ddf2c96bd0efa3cb153859309c",
+  "status": "SUCCEEDED",
+  "data": {
+    "edits": [
+      {
+        "target": "main.o",
+        "dependency": "config.h",
+        "style": "mixed"
+      },
+      {
+        "target": "main.o",
+        "dependency": "extra.h",
+        "style": "mixed"
+      }
+    ],
+    "patch_sha256": "e1b91047e4c21035207b468993c3dd14b4e0aa0bd447dc73a4db144b554c3a5f",
+    "input_report": {
+      "uri": "artifact://job-d1abfa7931094ab6a069111395fb24c1/fixed-md.json",
+      "sha256": "301823c36981d7c1bd0f04b196037b164a9d758737a0fb78e92e9796e6d1c04b",
+      "bytes": 2257
+    }
+  },
+  "artifacts": [
+    {
+      "uri": "artifact://job-d1abfa7931094ab6a069111395fb24c1/candidate.patch",
+      "sha256": "e1b91047e4c21035207b468993c3dd14b4e0aa0bd447dc73a4db144b554c3a5f",
+      "bytes": 278
+    },
+    {
+      "uri": "artifact://job-d1abfa7931094ab6a069111395fb24c1/repair-plan.json",
+      "sha256": "12eabbf7486e0ec5558e3ba68ebe74dd5b7a413186b043c309b5d23b0c741205",
+      "bytes": 170
+    }
+  ]
+}
