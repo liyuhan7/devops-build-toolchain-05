@@ -13,4 +13,8 @@
 
 ## 验证
 
-个人测试覆盖 MODE 条件包含的配置失效、删除冗余声明的图复用，并分别与全量结果对照。参考和扩展 E8/E9 全部通过。证据在 /root/241840198/echecker-e8-e9/work/echecker/extended 与 personal-evidence-r3；13 项服务及 5 项编排测试通过。E10 和远程协作验收未执行。
+个人测试覆盖 MODE 条件包含的配置失效、删除冗余声明的图复用，并分别与全量结果对照。参考和扩展 E8/E9 全部通过。证据在 /root/241840198/echecker-e8-e9/work/echecker/extended 与 personal-evidence-r3；13 项服务及 5 项编排测试通过。E8/E9 远程协作验收以实际记录为准。
+
+## E10 间接头文件验证
+
+在独立样例中让 `helper.c` 通过 `helper_config.h` 引用 `extra.h`，覆盖辅助目标的间接依赖与缓存失效。对两条新增 MD 写独立断言，保留同一配置下五次实际图、声明图和发现的完整对照。 [PR #68](https://github.com/liyuhan7/devops-build-toolchain-05/pull/68) · [个人报告](个人报告.md)
