@@ -1,0 +1,74 @@
+{
+  "status": "SUCCEEDED",
+  "detector": "DRAFT_TEACHING_REPLAY",
+  "trace_id": "e6-b-f0f445825c5e45ef914d9adc8887bb90",
+  "candidate_source": "Manual model response replay; no model/API call in this command",
+  "candidate_sha256": "abe443d72b43972dc775724fd5e8af72563883c08c1ec5b3bb1d5a6a8ffe0b0b",
+  "attempts": [
+    {
+      "iteration": 1,
+      "tag": "e6-draft-replay:f0f445825c5e45ef914d9adc8887bb90-1",
+      "command": [
+        "docker",
+        "build",
+        "--progress=plain",
+        "-f",
+        "/repo/work/e11-b-241250105-macro-20261129/draft-build/iter-01/Dockerfile",
+        "-t",
+        "e6-draft-replay:f0f445825c5e45ef914d9adc8887bb90-1",
+        "/repo/work/e11-b-241250105-macro-20261129/draft-build/project"
+      ],
+      "build_exit_code": 1,
+      "failure_class": "MISSING_MAKE"
+    },
+    {
+      "iteration": 2,
+      "tag": "e6-draft-replay:f0f445825c5e45ef914d9adc8887bb90-2",
+      "command": [
+        "docker",
+        "build",
+        "--progress=plain",
+        "-f",
+        "/repo/work/e11-b-241250105-macro-20261129/draft-build/iter-02/Dockerfile",
+        "-t",
+        "e6-draft-replay:f0f445825c5e45ef914d9adc8887bb90-2",
+        "/repo/work/e11-b-241250105-macro-20261129/draft-build/project"
+      ],
+      "build_exit_code": 0,
+      "image_id": "sha256:32c06fc3b215f6b8c649adb0655e5a804f13ec3c7b6f559badde42a94fb6a476"
+    }
+  ],
+  "input_sha256": {
+    ".gitignore": "d7bfd39146ded6c9700eb81300e82345464db46cda1e775b8a114a811311bafe",
+    "Dockerfile.broken": "4f1fa7c08569a860ec7d12a8dfe2a8069e23416524be4dc02c87a364a901e0b9",
+    "Makefile": "0b0b85c9097b87d7d75e6f5893d4882b4f6de6125f4d72db44f7ef0c08e1623d",
+    "config.h": "ac32a92f4af359517c993d6e8583ea2d9b053c2ad171b4c602bc242894bd9696",
+    "extra.h": "5e20ae92639ee989af5638bd0308a6a86e71bdb4345f60b962ba9db7265e4f7c",
+    "helper.c": "90a60f959d215b0b91807c6dd2c94acf6684a9fe26629dc1591e9b2ea773d78c",
+    "main.c": "1e2e75d84a5a28f44438792dbb33ce888a09fad6597094d998ebaf34fa784312",
+    "unused.h": "3f7fec0991b34d614462e29b450c76638f07171936a12df337c578c2d1481b37"
+  },
+  "verification": {
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "--network",
+      "none",
+      "--cpus",
+      "1",
+      "--memory",
+      "128m",
+      "--pids-limit",
+      "64",
+      "--cidfile",
+      "/repo/work/e11-b-241250105-macro-20261129/draft-build/verify-container-id.txt",
+      "sha256:32c06fc3b215f6b8c649adb0655e5a804f13ec3c7b6f559badde42a94fb6a476"
+    ],
+    "exit_code": 0,
+    "expected_output": "1",
+    "actual_output": "1\n",
+    "output_matches": true
+  },
+  "elapsed_ms": 97456
+}

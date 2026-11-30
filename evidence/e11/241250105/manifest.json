@@ -1,0 +1,525 @@
+{
+  "operator": "陆泓",
+  "student_id": "241250105",
+  "branch": "student/241250105/e11",
+  "source_branch": "feat/e11-draft-mdfixer",
+  "source_sha": "b12e7147522dc6c8f597b4ce8e08f91087886b32",
+  "evidence": [
+    {
+      "source": "data/integration-sample/dataset.json",
+      "file": "direct/inputs/dataset.json",
+      "sha256": "c41b634e69fb4db41b717d527c37651b3554a65fe814ba1da5c8efd6718ea8c6",
+      "bytes": 269
+    },
+    {
+      "source": "data/integration-sample/e11-b.json",
+      "file": "direct/inputs/e11-b.json",
+      "sha256": "3212de8ae88742babd1df273d4a20b8629af7de368878a233875ca851745d261",
+      "bytes": 439
+    },
+    {
+      "source": "data/integration-sample/fixed-md.json",
+      "file": "direct/inputs/fixed-md.json",
+      "sha256": "cc26083cf2875b5ecec6e12606286f5f157108c7d69082c834ef9e4fcc8bfa82",
+      "bytes": 1926
+    },
+    {
+      "source": "data/integration-sample/candidate.Dockerfile",
+      "file": "direct/inputs/candidate.Dockerfile",
+      "sha256": "abe443d72b43972dc775724fd5e8af72563883c08c1ec5b3bb1d5a6a8ffe0b0b",
+      "bytes": 442
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/result.json",
+      "file": "direct/output/result.json",
+      "sha256": "4fb7d43d08120b93213d097152bc53a23cf614482b2f2555f95c9951e78400d5",
+      "bytes": 20951
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft.json",
+      "file": "direct/output/draft.json",
+      "sha256": "0d1394a36edb22a395e52602e761ef70158be2ccc9e9ea12573d13a0523f577a",
+      "bytes": 3251
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/fixed-md.json",
+      "file": "direct/output/fixed-md.json",
+      "sha256": "4ffe18753b0b99378f325e2cc502d686a0f9426d7c8a67f1f29508b357d6c574",
+      "bytes": 2256
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/fixed-md-input.json",
+      "file": "direct/output/fixed-md-input.json",
+      "sha256": "cc26083cf2875b5ecec6e12606286f5f157108c7d69082c834ef9e4fcc8bfa82",
+      "bytes": 1926
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/repair.json",
+      "file": "direct/output/repair.json",
+      "sha256": "6dd202d1fda3d428f2806b1e51981f5d7083a3fee0361fef8eec4b95d066f600",
+      "bytes": 1203
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/recheck.json",
+      "file": "direct/output/recheck.json",
+      "sha256": "e92b8a337379006114c2cba5cfc6b4d6fa15b2debaedb107c5e5bae3b9e4f656",
+      "bytes": 1709
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/candidate.patch",
+      "file": "direct/output/candidate.patch",
+      "sha256": "88074f66c291dcad1344c48f6a2b9ddd42d235d9d0415c85fb33310c5b7cb2af",
+      "bytes": 274
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/repair-plan.json",
+      "file": "direct/output/repair-plan.json",
+      "sha256": "76dc27c26c1c0935713f95fa702465478fcb116b054ad3ab77f873140f85a199",
+      "bytes": 172
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/result.json",
+      "file": "direct/output/draft-build/result.json",
+      "sha256": "6c41a8ef05ecd4335fc42543734280fb8c6e16c6d8c3e7928395f7613191b66f",
+      "bytes": 2625
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/iter-01/Dockerfile",
+      "file": "direct/output/draft-build/iter-01/Dockerfile",
+      "sha256": "56149385ce54204dd650a6b654218180c48fa54132584f7075a0cfe279514cfb",
+      "bytes": 226
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/iter-01/build-stdout.log",
+      "file": "direct/output/draft-build/iter-01/build-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/iter-01/build-stderr.log",
+      "file": "direct/output/draft-build/iter-01/build-stderr.txt",
+      "sha256": "d4d3839359d21462a6d7f7edbfc094be6e14a511a7e327111f12bb9457e34a93",
+      "bytes": 5681
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/iter-02/Dockerfile",
+      "file": "direct/output/draft-build/iter-02/Dockerfile",
+      "sha256": "abe443d72b43972dc775724fd5e8af72563883c08c1ec5b3bb1d5a6a8ffe0b0b",
+      "bytes": 442
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/iter-02/build-stdout.log",
+      "file": "direct/output/draft-build/iter-02/build-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/iter-02/build-stderr.log",
+      "file": "direct/output/draft-build/iter-02/build-stderr.txt",
+      "sha256": "e045b897a4950b2fed7d58996c4fda07468cdc83a321d4f69effa10af413b6fa",
+      "bytes": 31967
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/verify.log",
+      "file": "direct/output/draft-build/verify.txt",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/draft-build/verify-stderr.log",
+      "file": "direct/output/draft-build/verify-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/validation/validation.json",
+      "file": "direct/output/validation/validation.json",
+      "sha256": "0aedd844e45d87669ff3c7ad42fcb15414453a14882df2fa6335997367390c37",
+      "bytes": 223
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/validation/recheck.json",
+      "file": "direct/output/validation/recheck.json",
+      "sha256": "a01aca216b517b37eb28cab7ce67bdbbcb7ffe4cf3cf538c2e1d31f5c72133e6",
+      "bytes": 1321
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/validation/build.log",
+      "file": "direct/output/validation/build.txt",
+      "sha256": "df6c3464c6f68c3bc524d4f7cbbda0eeff5247fa931347baac34a884ed79cedc",
+      "bytes": 113
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/validation/incremental.log",
+      "file": "direct/output/validation/incremental.txt",
+      "sha256": "1ee4d4ecdbb3f223a8e24b1395bb0dd948280a884f7d91aa23c962404c068e7f",
+      "bytes": 55
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/findings.json",
+      "file": "direct/output/final-full/findings.json",
+      "sha256": "f8b9e1251a150dfc443668be6bafaacb56560f669766197fe871037214d8d736",
+      "bytes": 2199
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/actual-graph.json",
+      "file": "direct/output/final-full/actual-graph.json",
+      "sha256": "77b6c049aae83c2565a92bfe2158acb5e08e6e5c3aac923fba111df19e31b5b6",
+      "bytes": 1454
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/declared-graph.json",
+      "file": "direct/output/final-full/declared-graph.json",
+      "sha256": "a2e1a9e08f4f002f53f9158113cbf49996b27406f4c2798053ad38bbe564ffb7",
+      "bytes": 1757
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/processes.json",
+      "file": "direct/output/final-full/processes.json",
+      "sha256": "506c2ed23a5c0cfcbeccdbb44afd2f7cfa2e968150de466fd69ae4fa1d85995f",
+      "bytes": 1212
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/make-db.txt",
+      "file": "direct/output/final-full/make-db.txt",
+      "sha256": "b7af410ce2ad9275c9a06319dcc853ce2dc2f793280e8533f0c4ee682a7be57d",
+      "bytes": 28571
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/clean.log",
+      "file": "direct/output/final-full/clean.txt",
+      "sha256": "a76da8f583000fa9357e10035a1d3064eb2b74afe0c8c102ba5850e6824ca061",
+      "bytes": 26
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.153",
+      "file": "direct/output/final-full/trace/t.153",
+      "sha256": "cd0f41caabd3398400e85924935d4097f2ecfc7f787c5247847b12265fa1b058",
+      "bytes": 8086
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.154",
+      "file": "direct/output/final-full/trace/t.154",
+      "sha256": "e5fcecb69dd237fdaddd8b46ae647bb1daff4418cfe4063d3a2959aa80ed3730",
+      "bytes": 10653
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.155",
+      "file": "direct/output/final-full/trace/t.155",
+      "sha256": "c6bc2a5edc3fe4f05941296860d8c2161d84d9f817e4504e5e4bee4081d6f026",
+      "bytes": 53845
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.156",
+      "file": "direct/output/final-full/trace/t.156",
+      "sha256": "9fbad67e8e5b2e7792d5d55faaacf3f6089ae8cd56b9bfce47f74c1a3e6b01ec",
+      "bytes": 2374
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.157",
+      "file": "direct/output/final-full/trace/t.157",
+      "sha256": "9a00caae15c9e30896a6f0c35b17f3b6cccdabf21e0b30f5de80f0fb0fc1290d",
+      "bytes": 10648
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.158",
+      "file": "direct/output/final-full/trace/t.158",
+      "sha256": "98a7898da01aef47d67d4fbf0262cfd3ce86076e6d206c9997a921a152b16a58",
+      "bytes": 9334
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.159",
+      "file": "direct/output/final-full/trace/t.159",
+      "sha256": "bdd67e335de9d1f1c7b7e1aad2452b22881b9ac661d9fe559bbf94aa6006919c",
+      "bytes": 2390
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.160",
+      "file": "direct/output/final-full/trace/t.160",
+      "sha256": "fff159650eb7500867a693b6627778120705091075585d262ec3ed338c4c9c7d",
+      "bytes": 13035
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.161",
+      "file": "direct/output/final-full/trace/t.161",
+      "sha256": "60c494db9c4a2286d17cba056f316edff3bddd48fba12e0b7ca5b17eb15ef424",
+      "bytes": 11972
+    },
+    {
+      "source": "work/e11-b-241250105-direct-20261129/final-full/trace/t.162",
+      "file": "direct/output/final-full/trace/t.162",
+      "sha256": "6818cd7f67121d143f3f3967a884ec32c628e02849ea91461daf0023da28386c",
+      "bytes": 16630
+    },
+    {
+      "source": "data/integration-macro/dataset.json",
+      "file": "macro/inputs/dataset.json",
+      "sha256": "0558f052991c908555d4bc3c9050246aff3205ce5d8de0d2fcfd38e6ffbebb0b",
+      "bytes": 268
+    },
+    {
+      "source": "data/integration-macro/e11-b.json",
+      "file": "macro/inputs/e11-b.json",
+      "sha256": "e8a63f40b79ac90c0f587165b08619238e99d6a84850b42e85ea713d03054f51",
+      "bytes": 436
+    },
+    {
+      "source": "data/integration-macro/fixed-md.json",
+      "file": "macro/inputs/fixed-md.json",
+      "sha256": "cd56202917b16e321e1d882b942018a7a54ae6c4bfe06fee52cbb87b653aad16",
+      "bytes": 1927
+    },
+    {
+      "source": "data/integration-macro/candidate.Dockerfile",
+      "file": "macro/inputs/candidate.Dockerfile",
+      "sha256": "abe443d72b43972dc775724fd5e8af72563883c08c1ec5b3bb1d5a6a8ffe0b0b",
+      "bytes": 442
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/result.json",
+      "file": "macro/output/result.json",
+      "sha256": "6a05340cd5126dcd79c9c562c9c727cc16e6221f86a510cdd81400989d9563e1",
+      "bytes": 20951
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft.json",
+      "file": "macro/output/draft.json",
+      "sha256": "aa025e46c8ef8065bf87528adbbad96b1f1c8644c7ea41e750ebb7439a5f18f6",
+      "bytes": 3245
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/fixed-md.json",
+      "file": "macro/output/fixed-md.json",
+      "sha256": "5bf2dc87f2e6beb32406413d86b30a14729d6cf52fcd09a1d6b8f6615dca1b2d",
+      "bytes": 2257
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/fixed-md-input.json",
+      "file": "macro/output/fixed-md-input.json",
+      "sha256": "cd56202917b16e321e1d882b942018a7a54ae6c4bfe06fee52cbb87b653aad16",
+      "bytes": 1927
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/repair.json",
+      "file": "macro/output/repair.json",
+      "sha256": "cdb09805e3fa35f7a8aba83651d447a7888d8a6baa10c9e93c7dcd2d49455b92",
+      "bytes": 1201
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/recheck.json",
+      "file": "macro/output/recheck.json",
+      "sha256": "b121aa8426711eadd000ad3433beb0f72b97f8db2aa5e62734b1ddd063110938",
+      "bytes": 1709
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/candidate.patch",
+      "file": "macro/output/candidate.patch",
+      "sha256": "01ab2599b9d24fbfbe9f1f79d3c0448cc1dc5f986c9425397d5ed377929018d6",
+      "bytes": 176
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/repair-plan.json",
+      "file": "macro/output/repair-plan.json",
+      "sha256": "5ae881128f529c964a0cb4af14c1a7710aac3dfe2edf44e334fcbd566acd1a23",
+      "bytes": 170
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/result.json",
+      "file": "macro/output/draft-build/result.json",
+      "sha256": "fae1729965e22370cf29911aa6a09612e0f2d2d81cd68bb8aea3667f9351eaec",
+      "bytes": 2619
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/iter-01/Dockerfile",
+      "file": "macro/output/draft-build/iter-01/Dockerfile",
+      "sha256": "56149385ce54204dd650a6b654218180c48fa54132584f7075a0cfe279514cfb",
+      "bytes": 226
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/iter-01/build-stdout.log",
+      "file": "macro/output/draft-build/iter-01/build-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/iter-01/build-stderr.log",
+      "file": "macro/output/draft-build/iter-01/build-stderr.txt",
+      "sha256": "dcc152c57fe7f155b12427eda5761cf231ac3c21a6ea75553a55a08d89ea1cc1",
+      "bytes": 1441
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/iter-02/Dockerfile",
+      "file": "macro/output/draft-build/iter-02/Dockerfile",
+      "sha256": "abe443d72b43972dc775724fd5e8af72563883c08c1ec5b3bb1d5a6a8ffe0b0b",
+      "bytes": 442
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/iter-02/build-stdout.log",
+      "file": "macro/output/draft-build/iter-02/build-stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/iter-02/build-stderr.log",
+      "file": "macro/output/draft-build/iter-02/build-stderr.txt",
+      "sha256": "8058a40dd784b8f243667451221f2dd1c47ee20cf8f9cd33d5451624f9f89e0e",
+      "bytes": 31972
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/verify.log",
+      "file": "macro/output/draft-build/verify.txt",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/draft-build/verify-stderr.log",
+      "file": "macro/output/draft-build/verify-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/validation/validation.json",
+      "file": "macro/output/validation/validation.json",
+      "sha256": "0aedd844e45d87669ff3c7ad42fcb15414453a14882df2fa6335997367390c37",
+      "bytes": 223
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/validation/recheck.json",
+      "file": "macro/output/validation/recheck.json",
+      "sha256": "ba20366fb23726532891a932fac3f0e0d0236154bbeaf3917a2467e56e4d7735",
+      "bytes": 1321
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/validation/build.log",
+      "file": "macro/output/validation/build.txt",
+      "sha256": "df6c3464c6f68c3bc524d4f7cbbda0eeff5247fa931347baac34a884ed79cedc",
+      "bytes": 113
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/validation/incremental.log",
+      "file": "macro/output/validation/incremental.txt",
+      "sha256": "1ee4d4ecdbb3f223a8e24b1395bb0dd948280a884f7d91aa23c962404c068e7f",
+      "bytes": 55
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/findings.json",
+      "file": "macro/output/final-full/findings.json",
+      "sha256": "530cf1cf86f477bf339e0e5502feb3af32c375beba576bfbdbef20cfa58980a3",
+      "bytes": 2198
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/actual-graph.json",
+      "file": "macro/output/final-full/actual-graph.json",
+      "sha256": "77b6c049aae83c2565a92bfe2158acb5e08e6e5c3aac923fba111df19e31b5b6",
+      "bytes": 1454
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/declared-graph.json",
+      "file": "macro/output/final-full/declared-graph.json",
+      "sha256": "77207fb4cabb923fb9c8b5f2c841bcae5b9d75593246063bf50f77bbcb0dd941",
+      "bytes": 1757
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/processes.json",
+      "file": "macro/output/final-full/processes.json",
+      "sha256": "506c2ed23a5c0cfcbeccdbb44afd2f7cfa2e968150de466fd69ae4fa1d85995f",
+      "bytes": 1212
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/make-db.txt",
+      "file": "macro/output/final-full/make-db.txt",
+      "sha256": "366b52b7edab0e415fb81742d8edb2cafde4425911863135bcbcb6557853197d",
+      "bytes": 28647
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/clean.log",
+      "file": "macro/output/final-full/clean.txt",
+      "sha256": "a76da8f583000fa9357e10035a1d3064eb2b74afe0c8c102ba5850e6824ca061",
+      "bytes": 26
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.153",
+      "file": "macro/output/final-full/trace/t.153",
+      "sha256": "1e65ed5839c134ff6aee6b55f617e32d6dd13a10be4c78242cb7c649aebcc2e3",
+      "bytes": 8084
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.154",
+      "file": "macro/output/final-full/trace/t.154",
+      "sha256": "4277f321c5bfb3f348a50384a608bb12d1e9929e6412add9022e6b2f5df4e747",
+      "bytes": 10649
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.155",
+      "file": "macro/output/final-full/trace/t.155",
+      "sha256": "844645858fd4a9b2e89467f3e8513e204d52455e4b63056964ed0b6e1f3648f5",
+      "bytes": 53842
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.156",
+      "file": "macro/output/final-full/trace/t.156",
+      "sha256": "ab2f2270fe4cff902e288c71f810e6c18c33ca6bc6001d1c8971f81a96142b10",
+      "bytes": 2374
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.157",
+      "file": "macro/output/final-full/trace/t.157",
+      "sha256": "67d816e8c9749d13ee911217605fdf93e9a9b5df78202dd923259b760ad1d269",
+      "bytes": 10644
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.158",
+      "file": "macro/output/final-full/trace/t.158",
+      "sha256": "7a1ad1a5dca87b40503af2b081d267f09049d1072cdbd3618854c67991af7d32",
+      "bytes": 9331
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.159",
+      "file": "macro/output/final-full/trace/t.159",
+      "sha256": "431e58783ce28dc23f4480f6220a08f996f71e7ce111ff0acc979ac307be1bed",
+      "bytes": 2390
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.160",
+      "file": "macro/output/final-full/trace/t.160",
+      "sha256": "f7f8764f10a6069c7e434dba5a88a8a16a2a1c64afd4d9f50b64ce97eb6bbc9d",
+      "bytes": 13027
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.161",
+      "file": "macro/output/final-full/trace/t.161",
+      "sha256": "4c0e2a86e6692b2f7781ed641c3ebc8e89c2082d37e4818f973a16da215ed3bc",
+      "bytes": 11972
+    },
+    {
+      "source": "work/e11-b-241250105-macro-20261129/final-full/trace/t.162",
+      "file": "macro/output/final-full/trace/t.162",
+      "sha256": "a358bed1d0342772b579454df4291076f51175b537c10239a7c371202061dbc9",
+      "bytes": 16614
+    },
+    {
+      "source": "data/integration-macro/e11-b-stale.json",
+      "file": "stale/inputs/e11-b-stale.json",
+      "sha256": "7365b8ae2769eb394e436f0b3c19bb619885f37ac3e9e35c1958025ed654f47c",
+      "bytes": 442
+    },
+    {
+      "source": "data/integration-macro/stale-fixed-md.json",
+      "file": "stale/inputs/stale-fixed-md.json",
+      "sha256": "5d6492c74bb70655c88c51e9922fbea8d3ba6677c4478f40d5ff7c2d12b442e9",
+      "bytes": 1927
+    },
+    {
+      "source": "work/e11-b-241250105-stale-20261129/result.json",
+      "file": "stale/output/result.json",
+      "sha256": "48c278bd50f193e9915616529d620b0da0d8a6cd73fd2a093617fe870b7e85b1",
+      "bytes": 4951
+    },
+    {
+      "source": "work/e11-tests-personal-241250105-20261129.log",
+      "file": "tests.txt",
+      "sha256": "214ec139aad22b2fd329ee4b70787f90f06b60f6e6fbe653b15d7304b0f3f456",
+      "bytes": 3593
+    }
+  ]
+}

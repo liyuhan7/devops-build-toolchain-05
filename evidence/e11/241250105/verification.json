@@ -1,0 +1,22 @@
+{
+  "operator": "陆泓",
+  "student_id": "241250105",
+  "checks": {
+    "manifest_hashes": true,
+    "direct_stages": true,
+    "direct_report_commit_hash": true,
+    "direct_envelopes": true,
+    "direct_draft": true,
+    "direct_repair_recheck": true,
+    "direct_source_preserved": true,
+    "macro_stages": true,
+    "macro_report_commit_hash": true,
+    "macro_envelopes": true,
+    "macro_draft": true,
+    "macro_repair_recheck": true,
+    "macro_source_preserved": true,
+    "macro_patch_location": true,
+    "stale_report_stops_early": true
+  },
+  "all_passed": true
+}

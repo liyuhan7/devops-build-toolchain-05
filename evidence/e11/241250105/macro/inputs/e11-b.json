@@ -1,0 +1,11 @@
+{
+  "mode": "e11-b",
+  "repo": "data/integration-macro/repo",
+  "base": "0c7925f36e439e8b92a73094743616557e235d94",
+  "target": "def7c3cc105094ecd6627c54637caad941a9300d",
+  "candidate": "data/integration-macro/candidate.Dockerfile",
+  "fixed_report": "data/integration-macro/fixed-md.json",
+  "fixed_report_sha256": "cd56202917b16e321e1d882b942018a7a54ae6c4bfe06fee52cbb87b653aad16",
+  "expected_output": "1",
+  "build_timeout": 600
+}
