@@ -1,0 +1,149 @@
+{
+  "student": "241840198",
+  "issue": 47,
+  "archive": {
+    "name": "E10-E14-241840198-at658b.tar.gz",
+    "sha256": "70112a28b7df0ee79c2dd5420fc5ec2b0470ead62c46c59419843b1539413c96"
+  },
+  "course_packages": {
+    "DevOps_E11_E12.zip": "019e693625b6d97923a8e8769fef87765913a306725e3da22029eda955348b3f",
+    "DevOps_E13_E14.zip": "ab16c9fdafb4be760ee13b91c8d23e522669f27b893de7a4d65aff46fc27aa04"
+  },
+  "e10": {
+    "public": {
+      "stage": "e10",
+      "track": "A",
+      "passed": true,
+      "rows": 30
+    },
+    "public_equal_rows": 30,
+    "personal_equal_rows": 5
+  },
+  "e11_a": {
+    "public": {
+      "stage": "e11",
+      "track": "A",
+      "passed": true
+    },
+    "personal": {
+      "accepted": false,
+      "error": "STALE_REPORT",
+      "requested_base": "ea6742d54b607b7563e32d1126351b92b7400a02",
+      "reported_base": "6a3cff9aa2350eb817c0360537a5533f66dae848"
+    }
+  },
+  "e13": {
+    "scope": "本机 A 轨自有输入与 B 分支课程样例",
+    "visible_cases": {
+      "C1": "local-live-handoff",
+      "C2": "stale-rejected",
+      "C3": "hash-rejected",
+      "C4": "timeout",
+      "C5": "rollback",
+      "C6": "blocked-then-clean",
+      "C7": "isolated",
+      "C8": "see E12 API client evidence"
+    },
+    "timeout_cleanup_observation": {
+      "matching_build_client": false,
+      "running_attempt_container": false
+    },
+    "bad_patch_accepted": false,
+    "bad_patch_rollback": true,
+    "api": {
+      "job_id": "job-4461df150c694f879a30881f2bead693",
+      "same_job_on_retry": true,
+      "changed_input_status_code": 409
+    },
+    "formal_gate": "待对方独立复跑、教师隐藏测试与目标提交 CI 和 Review"
+  },
+  "e14": {
+    "image_id": "sha256:3228288ca49c33b6e79e156ddd31d709b72247834ca3026a0ed47e7971e7a65b",
+    "timeout_job_id": "job-791e1a9afaad4e559c03c321f29c9097",
+    "timeout_trace_id": "trace-055559e237d743dfb674466f929c3f4e",
+    "timeout_status": "FAILED",
+    "release_status": "候选待发布"
+  },
+  "verified_runs": {
+    "e11-b-mirror": {
+      "status": "SUCCEEDED",
+      "job_id": "job-40bf35d91e884857a1fb92c3ca7b4924",
+      "trace_id": "trace-e1a9b9e17216475c96f0a1ae9091c2df",
+      "base_commit": "89747eae1b63653c3d3edb64e02614f4d106782d",
+      "target_commit": "2e678d1ab3d68c2efd51a181e43200370b605bae",
+      "verified_artifacts": 96
+    },
+    "e12-mirror": {
+      "status": "SUCCEEDED",
+      "job_id": "job-f9d70f04a2b048c3a30e10206773fe36",
+      "trace_id": "trace-78bd72933faf4638aec1a8f4a9ab49db",
+      "base_commit": "89747eae1b63653c3d3edb64e02614f4d106782d",
+      "target_commit": "2e678d1ab3d68c2efd51a181e43200370b605bae",
+      "verified_artifacts": 156
+    },
+    "e12-personal-a": {
+      "status": "SUCCEEDED",
+      "job_id": "job-8b3b38d3f83b4dcb95c550e1114af4a1",
+      "trace_id": "trace-8bcd424ff49d40c291e45e5d6f4efee3",
+      "base_commit": "17789a40a0a2ec420cc4d7289ac414f2dd8a5415",
+      "target_commit": "b58df06951b5ed9f905b2712d5dc4f2cbf2f6231",
+      "verified_artifacts": 168
+    },
+    "e12-b-course-mixed": {
+      "status": "SUCCEEDED",
+      "job_id": "job-6d975d1ab96f4b3b84daeee9828e56fa",
+      "trace_id": "trace-7b53629784b5432491d47e69e57bd573",
+      "base_commit": "e18a882bc85f385cdd6c450cae84e4202d303f9c",
+      "target_commit": "99f47f0cc3b6b2bb4b5f1dfd3821ef3a12a1f328",
+      "verified_artifacts": 154
+    },
+    "e13-b-course-a-scan": {
+      "status": "SUCCEEDED",
+      "job_id": "job-6ee987f257dc4658a65b73f00bc84d61",
+      "trace_id": "trace-8ee456e54d9e4c9687d21f8b7edbddf8",
+      "base_commit": "e18a882bc85f385cdd6c450cae84e4202d303f9c",
+      "target_commit": "99f47f0cc3b6b2bb4b5f1dfd3821ef3a12a1f328",
+      "verified_artifacts": 83
+    },
+    "e13-visible-at658b/C1-live-handoff": {
+      "status": "SUCCEEDED",
+      "job_id": "job-bb68d4b1f29b44bd8115d8efdb644975",
+      "trace_id": "trace-7798178210a046cba22989b470d5e02d",
+      "base_commit": "17789a40a0a2ec420cc4d7289ac414f2dd8a5415",
+      "target_commit": "b58df06951b5ed9f905b2712d5dc4f2cbf2f6231",
+      "verified_artifacts": 105
+    },
+    "e14-compose-sample-at658b": {
+      "status": "SUCCEEDED",
+      "job_id": "job-8d342337e49643ee84b728e2d0c85f02",
+      "trace_id": "trace-a48af4d33d5c4cee9c82184cc6b39aad",
+      "base_commit": "89747eae1b63653c3d3edb64e02614f4d106782d",
+      "target_commit": "2e678d1ab3d68c2efd51a181e43200370b605bae",
+      "verified_artifacts": 162
+    },
+    "e14-compose-recovered-at658b": {
+      "status": "SUCCEEDED",
+      "job_id": "job-4fbb9504ccfe498899ff22037b20a2c0",
+      "trace_id": "trace-bce82dc3b9eb4584aaeb296bfcb3e70b",
+      "base_commit": "89747eae1b63653c3d3edb64e02614f4d106782d",
+      "target_commit": "2e678d1ab3d68c2efd51a181e43200370b605bae",
+      "verified_artifacts": 162
+    },
+    "e14-personal-a": {
+      "status": "SUCCEEDED",
+      "job_id": "job-fb065a50bc0b44278df48a03e779713c",
+      "trace_id": "trace-7e031d9d6b8b4d39945a7c03ee5a5e65",
+      "base_commit": "17789a40a0a2ec420cc4d7289ac414f2dd8a5415",
+      "target_commit": "b58df06951b5ed9f905b2712d5dc4f2cbf2f6231",
+      "verified_artifacts": 174
+    },
+    "e14-b-course-mixed": {
+      "status": "SUCCEEDED",
+      "job_id": "job-547ca4d718f746d2a2d62e2937f95cf4",
+      "trace_id": "trace-75c446669d9a44a88e22b360bed2c2f0",
+      "base_commit": "e18a882bc85f385cdd6c450cae84e4202d303f9c",
+      "target_commit": "99f47f0cc3b6b2bb4b5f1dfd3821ef3a12a1f328",
+      "verified_artifacts": 160
+    }
+  }
+}
