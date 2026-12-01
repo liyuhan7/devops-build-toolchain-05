@@ -12,6 +12,10 @@ BASELINE_FILES = (
     "baseline-cache.json", "baseline-full/actual-graph.json",
     "baseline-full/declared-graph.json", "baseline-full/findings.json",
 )
+INCREMENTAL_FILES = (
+    "incremental-report.json", "target-full/actual-graph.json",
+    "target-full/declared-graph.json", "target-full/findings.json",
+)
 
 
 class HandoffError(ValueError):
@@ -69,6 +73,49 @@ def read_baseline(output, result):
     return baseline
 
 
+def verify_revisions(project, base_commit, target_commit):
+    for revision in (base_commit, target_commit):
+        command = ["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"]
+        if run(command, project).strip() != revision:
+            raise HandoffError("INVALID_COMMIT_SHA")
+    if base_commit == target_commit:
+        raise HandoffError("INVALID_COMMIT_RELATION")
+    ancestry = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", base_commit, target_commit],
+        cwd=project, capture_output=True, timeout=30,
+    )
+    if ancestry.returncode == 1:
+        raise HandoffError("INVALID_COMMIT_RELATION")
+    ancestry.check_returncode()
+
+
+def checkout_snapshot(project, snapshot, revision):
+    run(["git", "clone", "--local", "--no-hardlinks", "--no-checkout",
+         str(project.resolve()), snapshot.name], snapshot.parent)
+    run(["git", "checkout", "--detach", revision], snapshot)
+
+
+def check_dependencies(base_project, target_project, output, result, *,
+                       scan_project=None, collect=None):
+    scan_project = scan if scan_project is None else scan_project
+    collect = build_baseline if collect is None else collect
+    baseline = collect(base_project, output / "baseline-full")
+    save(output / "baseline-cache.json", baseline)
+    raw = json.loads((output / "baseline-full/findings.json").read_bytes())
+    write_stage(output, result, "full-check", result["base_commit"], raw, BASELINE_FILES)
+
+    incremental = scan_project(target_project, read_baseline(output, result))
+    save(output / "incremental-report.json", incremental)
+    reference = collect(target_project, output / "target-full")
+    if incremental["commit"] != result["target_commit"] or reference["commit"] != result["target_commit"]:
+        raise HandoffError("STALE_REPORT")
+    if any(incremental[key] != reference[key] for key in ("key", "actual", "declared")):
+        raise HandoffError("GRAPH_MISMATCH")
+    if incremental["findings"] != reference["findings"]:
+        raise HandoffError("FINDINGS_MISMATCH")
+    return incremental
+
+
 def run_e11(project, output, base_commit, target_commit):
     request = {"mode": "e11-a", "repo": project.name, "base": base_commit, "target": target_commit}
     result = {"schema_version": SCHEMA, "job_id": "job-" + uuid.uuid4().hex,
@@ -76,50 +123,18 @@ def run_e11(project, output, base_commit, target_commit):
               "base_commit": base_commit, "target_commit": target_commit}
     save(output / "request.json", request)
     try:
-        for revision in (base_commit, target_commit):
-            resolved = run(["git", "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"], project).strip()
-            if resolved != revision:
-                raise HandoffError("INVALID_COMMIT_SHA")
-        if base_commit == target_commit:
-            raise HandoffError("INVALID_COMMIT_RELATION")
-        ancestry = subprocess.run(
-            ["git", "merge-base", "--is-ancestor", base_commit, target_commit],
-            cwd=project, capture_output=True, timeout=30,
-        )
-        if ancestry.returncode == 1:
-            raise HandoffError("INVALID_COMMIT_RELATION")
-        ancestry.check_returncode()
-
         # 从提交对象构建快照，避免源工作区的文件进入阶段产物。
+        verify_revisions(project, base_commit, target_commit)
         base_project = output / "base-project"
         target_project = output / "target-project"
-        for snapshot, revision in ((base_project, base_commit), (target_project, target_commit)):
-            run(["git", "clone", "--local", "--no-hardlinks", "--no-checkout",
-                 str(project.resolve()), snapshot.name], output)
-            run(["git", "checkout", "--detach", revision], snapshot)
-
-        baseline = build_baseline(base_project, output / "baseline-full")
-        save(output / "baseline-cache.json", baseline)
-        raw = json.loads((output / "baseline-full/findings.json").read_bytes())
-        write_stage(output, result, "full-check", base_commit, raw, BASELINE_FILES)
-
-        incremental = scan(target_project, read_baseline(output, result))
-        save(output / "incremental-report.json", incremental)
-        reference = build_baseline(target_project, output / "target-full")
-        if incremental["commit"] != target_commit or reference["commit"] != target_commit:
-            raise HandoffError("STALE_REPORT")
-        if any(incremental[key] != reference[key] for key in ("key", "actual", "declared")):
-            raise HandoffError("GRAPH_MISMATCH")
-        if incremental["findings"] != reference["findings"]:
-            raise HandoffError("FINDINGS_MISMATCH")
+        checkout_snapshot(project, base_project, base_commit)
+        checkout_snapshot(project, target_project, target_commit)
+        incremental = check_dependencies(base_project, target_project, output, result)
         if (incremental["added"] != [["MISSING", "main.o", "extra.h"]] or incremental["resolved"]
                 or incremental["reused"] or incremental["refreshed"] != list(TARGETS)):
             raise HandoffError("UNEXPECTED_TARGET_RESULT")
 
-        write_stage(output, result, "incremental-check", target_commit, incremental, (
-            "incremental-report.json", "target-full/actual-graph.json",
-            "target-full/declared-graph.json", "target-full/findings.json",
-        ))
+        write_stage(output, result, "incremental-check", target_commit, incremental, INCREMENTAL_FILES)
         result.update(status="SUCCEEDED", equal=True)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         result.update(status="FAILED", error={"code": getattr(error, "code", "EXECUTION_FAILED"),
