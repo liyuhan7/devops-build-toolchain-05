@@ -1,7 +1,7 @@
 # ADR：E12 以一轮 A/B 实际联调作为组内实验记录
 
 - 状态：经本人和 A 组组长同意，供本轮 E12 验收；日期：2026-11-30；操作者：陆泓（241250105）。
-- 基线：`feat/e12-integration`，`a1c8f68ef777e369e05a72c9792f11700d23c093`；Issue：待确认。
+- 基线：`feat/e12-integration`，`a1c8f68ef777e369e05a72c9792f11700d23c093`；组级 Issue [#77](https://github.com/liyuhan7/devops-build-toolchain-05/issues/77)。
 
 ## 背景
 

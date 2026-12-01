@@ -4,4 +4,4 @@
 - 工具：Codex。Codex 阅读 E12 联调指南，协助整理固定样例与 fzy 的 B 端证据，执行 SSH 隧道 API 客户端验证及证据归档，并撰写本目录的个人报告、ADR、记录表和证据索引。
 - AI 参与：协助记录任务/trace 标识、数据提交、镜像 ID、报告和补丁摘要、API 幂等冲突及哈希校验结果；未把服务器原始运行副本或 A 组交付镜像放入 Git。
 - 人工决策：本人和 A 组组长决定以本轮联调作为 E12 组内实验记录，其余组员无需各自重跑联调。该决策由成员作出，AI 不代替组长或教师审核。
-- 验证：固定样例和 fzy API/consume 运行结果均为 `SUCCEEDED`；服务器执行 `python3 -m unittest discover -s tests/e12 -v`，7 项测试全部通过（4.527 秒）。提交前由本人复核本报告、ADR、实际证据和教师要求；Issue、PR、Actions 与人工审核信息尚未产生。
+- 验证：固定样例和 fzy API/consume 运行结果均为 `SUCCEEDED`；服务器执行 `python3 -m unittest discover -s tests/e12 -v`，7 项测试全部通过（4.527 秒）。组级 Issue #77 已创建，个人 PR #76 已合并，契约校验 run 46438193800 为 success；人工审核结论以 GitHub 实际记录为准。
