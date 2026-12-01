@@ -35,3 +35,5 @@ coverage/
 /work/
 *.pem
 *.key
+
+data/
