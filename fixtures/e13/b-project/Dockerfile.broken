@@ -1,5 +1,5 @@
 FROM python:3.13-slim
 WORKDIR /work
-COPY main.c helper.c config.h Makefile ./
+COPY main.c helper.c config.h extra.h Makefile ./
 RUN make app
 CMD ["./app"]
