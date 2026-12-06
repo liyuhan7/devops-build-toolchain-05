@@ -1,0 +1,179 @@
+{
+  "operator": "管泽昊",
+  "student_id": "241830149",
+  "execution_host": "ecs-devops-05a",
+  "toolchain_run_sha": "687a4f7d387c7e1b9ff26bf253715d581c15c1f1",
+  "projects": {
+    "a-project": {
+      "base": "0769e815259ab2cae12a21be43256c05906215e0",
+      "target": "563f9c5b797aff1174f726f029e67cd352400a24",
+      "subdir": "fixtures/e3/echecker/project",
+      "profile": "fzy"
+    },
+    "b-project": {
+      "base": "ce922d4bc4e899ec331777243625332f40cd0bb1",
+      "target": "791ee8bcb4876cc5f11e95798740f2e43af476c1",
+      "subdir": "fixtures/e13/b-project",
+      "profile": "sample"
+    }
+  },
+  "normal_reports": [
+    {
+      "project": "a-project",
+      "job_id": "job-57f046945f7a416499008d5feddceef6",
+      "trace_id": "trace-74675c65a191497a93d29a7836396d46",
+      "image_id": "sha256:ef3d45394532e3906f981f6782663acfce408bd623609d59bf409f617bf12452",
+      "out": "/root/241830149/build-toolchain/work/e13-241830149-20261205/evidence/a-project-normal"
+    },
+    {
+      "project": "b-project",
+      "job_id": "job-ed8e3495f5f144af9291f6279be3d466",
+      "trace_id": "trace-db6aaae0a7c54cf29bb16c08ac1d11a3",
+      "image_id": "sha256:76a0e5b6117b699608c58d692bbe33e3fe1084ad6d8f523541a06dfb1dbdf94c",
+      "out": "/root/241830149/build-toolchain/work/e13-241830149-20261205/evidence/b-project-normal"
+    }
+  ],
+  "c4_c7": {
+    "status": "ALL_8_A_EXECUTED_CASES_RECEIVED_AND_VERIFIED",
+    "received_at": "2026-12-06T15:10:44.091316+08:00",
+    "receiver_host": "ecs-28cc",
+    "executor_host": "ecs-devops-05a",
+    "toolchain_sha": "687a4f7d387c7e1b9ff26bf253715d581c15c1f1",
+    "archive_sha256": "eb9646bbe4e096fbfde96667fce3bde919156f66f8bdfe4f04a5a13c1da8607e",
+    "origin_A_run": "/root/241830149/build-toolchain/work/e13-241830149-20261205/c4-c7-supplement-20261206-070706",
+    "operation_on_B": "Only file extraction, source-origin checks and hashes. No C4/C7 execution on B.",
+    "existing_parent_handoff_files_unchanged": true,
+    "cases": [
+      {
+        "project": "a-project",
+        "case": "c4-timeout",
+        "status": "TIMED_OUT",
+        "job_id": "job-d6c0f3db0c914aa69cf6df135aa49557",
+        "trace_id": "trace-3db0d41af3d44ee29fd496367d8cf32e",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/a-project/c4-timeout",
+        "manifest_files": 28,
+        "manifest_sha256": "85b2dcc3d28a7b4a1bffd28d5e7238db0e9472817d5a91ddd17743baa8a74648",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "a-project",
+        "case": "c4-recovery",
+        "status": "SUCCEEDED",
+        "job_id": "job-27ebdfe59ec64f71bc71dff7e80b4908",
+        "trace_id": "trace-060a0082445e448ca80053f3b9934c27",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/a-project/c4-recovery",
+        "manifest_files": 70,
+        "manifest_sha256": "81da4192b3e434bcd1d97f9ba358d91cc543e24c1d663111fce68b01f8a26d03",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "a-project",
+        "case": "c7-bad-base",
+        "status": "FAILED",
+        "job_id": "job-acf2c7cdc527434591f118930ecc2c9d",
+        "trace_id": "trace-e71a6dbc3e454e5d882cbb7daa920206",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/a-project/c7-bad-base",
+        "manifest_files": 20,
+        "manifest_sha256": "28cc0dc6ebdd4bdec8cb7c219c1e11cb49c9e319d4bfa2218b86e60753a97c23",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "a-project",
+        "case": "c7-normal",
+        "status": "SUCCEEDED",
+        "job_id": "job-90565163c98843269a091eeea2e0c979",
+        "trace_id": "trace-3d4a0bb290f7455a9ad2370e12d3ecce",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/a-project/c7-normal",
+        "manifest_files": 70,
+        "manifest_sha256": "6ba2a79df534024e02ea732eee8b1f687e666a321237e8abac47525a765ac2ea",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "b-project",
+        "case": "c4-timeout",
+        "status": "TIMED_OUT",
+        "job_id": "job-bcbe0889425b408991c62ef5408fdd2b",
+        "trace_id": "trace-d8184eca1bf247578c9eafb670f36aaf",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/b-project/c4-timeout",
+        "manifest_files": 28,
+        "manifest_sha256": "7e7be3a10392163f6bade0292b54786047df381296f60224283df140461d9d1b",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "b-project",
+        "case": "c4-recovery",
+        "status": "SUCCEEDED",
+        "job_id": "job-eb3cbd4177ce43efbe3d6d1f7714d1ef",
+        "trace_id": "trace-811e4d11362f4fedb12eb2cb64844af8",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/b-project/c4-recovery",
+        "manifest_files": 82,
+        "manifest_sha256": "e44c62e06ed9dfb6f537bdbacf404a900ef02071da7a5b93f43f6090ee2c21ee",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "b-project",
+        "case": "c7-bad-base",
+        "status": "FAILED",
+        "job_id": "job-570f26c98281473d97d0b2e4f078bed7",
+        "trace_id": "trace-11a60ddd2ecd46bbaf2a7021bbc640bd",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/b-project/c7-bad-base",
+        "manifest_files": 20,
+        "manifest_sha256": "c9403bed9c8b1da5983ced35eb18d810806f407027fe20a6fe97e0df8f640480",
+        "original_file_copy_hashes": "ALL_OK"
+      },
+      {
+        "project": "b-project",
+        "case": "c7-normal",
+        "status": "SUCCEEDED",
+        "job_id": "job-ec8e227db99749b7b0d3829468029674",
+        "trace_id": "trace-84b517b02e52404a9a542a8b2853bb2e",
+        "execution_host": "ecs-devops-05a",
+        "destination": "/root/241250049/devops-build-toolchain-05/work/e13-input/from-a/b-project/c7-normal",
+        "manifest_files": 82,
+        "manifest_sha256": "cf5d06682824215a449d1704973c7f1fea67dec76dde5c884a36ebd8623a167d",
+        "original_file_copy_hashes": "ALL_OK"
+      }
+    ]
+  },
+  "cross_machine_api": {
+    "status": "C8_TECHNICAL_PASS_PENDING_MEMBER_REVIEW",
+    "client_hostname": "ecs-28cc",
+    "client_repository": "/root/241250049/devops-build-toolchain-05",
+    "client_toolchain_sha": "687a4f7d387c7e1b9ff26bf253715d581c15c1f1",
+    "out": "/root/241250049/devops-build-toolchain-05/work/e13-c8-from-a-241830149-20261206-063110",
+    "transport": "B 客户端经 SSH 转发访问 A 环回 API；临时转发已关闭。",
+    "cases": [
+      {
+        "project": "a-project",
+        "exit_code": 0,
+        "job_id": "job-c4d312c830be45938fb42c5913a2094d",
+        "trace_id": "trace-d46236002dc24f0e888bf868ab1b12c3",
+        "image_id": "sha256:087966c60777f5bafd34a8c7824db5d7e56257be415dfc7349852db2b02a1e2b",
+        "status": "SUCCEEDED",
+        "conflict_http": 409
+      },
+      {
+        "project": "b-project",
+        "exit_code": 0,
+        "job_id": "job-c5bbef37cb714af1b2cfc85a95f68b15",
+        "trace_id": "trace-e12ab9f1558d45b3896b66be2788ea05",
+        "image_id": "sha256:4ab2edb1599fa153141b42e9ee828e0431f62741be0065d0b140aa64e9fc279d",
+        "status": "SUCCEEDED",
+        "conflict_http": 409
+      }
+    ],
+    "scan_exit_code": 0,
+    "archive": "/root/241250049/devops-build-toolchain-05/work/e13-c8-from-a-241830149-20261206-063110.tar.gz",
+    "archive_sha256": "c25ca01a0929021c6d890ebe7181a8ec9381afabce8b42833c1dbf5e1608a425",
+    "archive_bytes": 25375
+  },
+  "counterparty_record": "docs/students/241250049/e13-e14/交叉测试记录.md",
+  "gate_status": "个人技术执行完成；教师隐藏测试、总控门禁、E14和发布由相关负责人据实判定"
+}

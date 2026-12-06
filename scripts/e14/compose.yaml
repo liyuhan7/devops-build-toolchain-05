@@ -1,0 +1,42 @@
+x-role: &role
+  image: ${E14_IMAGE:?set E14_IMAGE}
+  pull_policy: never
+  user: "${E14_UID:?set E14_UID}:${E14_GID:?set E14_GID}"
+  working_dir: /repo
+  environment:
+    HOME: /tmp
+  volumes:
+    - ${E14_WORK_DIR:?set E14_WORK_DIR}:/e14
+  cpus: 1.0
+  mem_limit: 768m
+  pids_limit: 128
+  security_opt: [no-new-privileges:true]
+  healthcheck:
+    test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).close()"]
+    interval: 3s
+    timeout: 3s
+    retries: 10
+
+services:
+  draft:
+    <<: *role
+    command: [python3, -m, scripts.e14.service, draft]
+    group_add: ["${E14_DOCKER_GID:?set E14_DOCKER_GID}"]
+    volumes:
+      - ${E14_WORK_DIR:?set E14_WORK_DIR}:/e14
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports: ["127.0.0.1:${E14_DRAFT_PORT:-18083}:8080"]
+  buildchecker:
+    <<: *role
+    command: [python3, -m, scripts.e14.service, buildchecker]
+    cap_add: [SYS_PTRACE]
+    ports: ["127.0.0.1:${E14_BUILDCHECKER_PORT:-18081}:8080"]
+  echecker:
+    <<: *role
+    command: [python3, -m, scripts.e14.service, echecker]
+    ports: ["127.0.0.1:${E14_ECHECKER_PORT:-18082}:8080"]
+  mdfixer:
+    <<: *role
+    command: [python3, -m, scripts.e14.service, mdfixer]
+    cap_add: [SYS_PTRACE]
+    ports: ["127.0.0.1:${E14_MDFIXER_PORT:-18084}:8080"]
