@@ -39,9 +39,13 @@ def scan_text(text, where):
                 if name == "密钥赋值":
                     start = m.start(m.lastindex)
                     quoted = start > 0 and line[start - 1] in "\"'"
-                    # JSON Pointer 的 token 可能来自函数调用，不是密钥字面量。
-                    if not quoted and re.fullmatch(r"[A-Za-z_]\w*\([^)]*\)", value):
-                        continue
+                    # 代码中的 token 可来自函数或数组；判断完整右值，保留带引号字面量的检查。
+                    if not quoted:
+                        expression = line[start:].strip()
+                        if (re.fullmatch(r"[A-Za-z_]\w*\([^)]*\)", value)
+                                or re.fullmatch(r"(?:[A-Za-z_]\w*\([^;\r\n]*\)|&?[A-Za-z_]\w*\[[^\]\r\n]+\])\s*;?\s*(?://.*)?",
+                                                expression)):
+                            continue
                 hits.append(f"{where}:{n}  {name}  {mask(value)}")
     return hits
 
