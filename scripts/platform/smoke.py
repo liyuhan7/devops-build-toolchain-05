@@ -105,6 +105,7 @@ def main() -> int:
     parser.add_argument("--fzy", action="store_true", help="复用仓库既有 fzy 样本（C0->C1）通过通用配置运行")
     parser.add_argument("--full-pipeline", action="store_true", help="运行完整五阶段（含 C0/C1/增量对照与 6 步修复门禁）")
     parser.add_argument("--base-image", default=None, help="可选：覆盖临时 fixture Dockerfile 的基础镜像（便于离线复用本地镜像）")
+    parser.add_argument("--local-repo", default=None, help="可选：用本地已克隆副本路径替代配置中的远端仓库地址（便于断网或规避网络抖动复跑）")
     parser.add_argument("--output-dir", default=None, help="结果 JSON/HTML 输出目录")
     args = parser.parse_args()
 
@@ -165,6 +166,10 @@ def main() -> int:
             )
         else:
             spec = load_project_spec(args.config)
+            if args.local_repo:
+                raw_cfg = spec.model_dump(mode="json")
+                raw_cfg["repository"] = {"kind": "local_git", "locator": str(Path(args.local_repo).resolve())}
+                spec = parse_project_spec(raw_cfg)
 
         if args.full_pipeline:
             import threading

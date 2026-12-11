@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import threading
 import time
 from typing import Any
@@ -294,43 +295,47 @@ class DockerClient:
         )
         self.ledger.update_status(record.resource_id, "RUNNING")
 
-        proc = subprocess.Popen(
-            [self.docker_executable, "start", "--attach", name],
-            env=self._sanitized_env(),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        timed_out = False
-        cancelled = False
-        deadline = time.monotonic() + timeout_seconds
-
-        try:
-            while True:
-                if proc.poll() is not None:
-                    break
-                if cancel_event is not None and cancel_event.is_set():
-                    cancelled = True
-                    # 真正向 Docker Daemon 发出停止与删除命令，避免孤儿容器继续在后台运行
-                    self.stop_and_remove_container(name, record_id=record.resource_id, grace_seconds=3)
-                    break
-                if time.monotonic() >= deadline:
-                    timed_out = True
-                    self.stop_and_remove_container(name, record_id=record.resource_id, grace_seconds=3)
-                    break
-                time.sleep(0.15)
+        # 使用临时文件承接子进程输出，彻底避免大日志写满 OS 管道缓冲区导致 poll 循环死锁
+        with tempfile.TemporaryFile(mode="w+b") as out_fh, tempfile.TemporaryFile(mode="w+b") as err_fh:
+            proc = subprocess.Popen(
+                [self.docker_executable, "start", "--attach", name],
+                env=self._sanitized_env(),
+                stdout=out_fh,
+                stderr=err_fh,
+            )
+            timed_out = False
+            cancelled = False
+            deadline = time.monotonic() + timeout_seconds
 
             try:
-                stdout, stderr = proc.communicate(timeout=15)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                stdout, stderr = proc.communicate()
-            exit_code = proc.returncode if proc.returncode is not None else -1
-        finally:
-            if remove_after:
-                self.stop_and_remove_container(name, record_id=record.resource_id, grace_seconds=3)
+                while True:
+                    if proc.poll() is not None:
+                        break
+                    if cancel_event is not None and cancel_event.is_set():
+                        cancelled = True
+                        # 真正向 Docker Daemon 发出停止与删除命令，避免孤儿容器继续在后台运行
+                        self.stop_and_remove_container(name, record_id=record.resource_id, grace_seconds=3)
+                        break
+                    if time.monotonic() >= deadline:
+                        timed_out = True
+                        self.stop_and_remove_container(name, record_id=record.resource_id, grace_seconds=3)
+                        break
+                    time.sleep(0.15)
+
+                try:
+                    proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=10)
+                exit_code = proc.returncode if proc.returncode is not None else -1
+            finally:
+                if remove_after:
+                    self.stop_and_remove_container(name, record_id=record.resource_id, grace_seconds=3)
+
+            out_fh.seek(0)
+            err_fh.seek(0)
+            stdout = out_fh.read().decode("utf-8", errors="replace")
+            stderr = err_fh.read().decode("utf-8", errors="replace")
 
         return ContainerRunResult(
             container_name=name,
@@ -364,35 +369,39 @@ class DockerClient:
             args.extend(["--target", target])
         args.append(str(context_dir))
 
-        proc = subprocess.Popen(
-            [self.docker_executable, *args],
-            env=self._sanitized_env(),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        cancelled = False
-        timed_out = False
-        deadline = time.monotonic() + timeout_seconds
+        # 使用临时文件承接构建日志，防止 apt-get/编译大输出撑爆 PIPE 缓冲区死锁
+        with tempfile.TemporaryFile(mode="w+b") as out_fh, tempfile.TemporaryFile(mode="w+b") as err_fh:
+            proc = subprocess.Popen(
+                [self.docker_executable, *args],
+                env=self._sanitized_env(),
+                stdout=out_fh,
+                stderr=err_fh,
+            )
+            cancelled = False
+            timed_out = False
+            deadline = time.monotonic() + timeout_seconds
 
-        while proc.poll() is None:
-            if cancel_event is not None and cancel_event.is_set():
-                cancelled = True
-                proc.terminate()
-                break
-            if time.monotonic() >= deadline:
-                timed_out = True
-                proc.terminate()
-                break
-            time.sleep(0.2)
+            while proc.poll() is None:
+                if cancel_event is not None and cancel_event.is_set():
+                    cancelled = True
+                    proc.terminate()
+                    break
+                if time.monotonic() >= deadline:
+                    timed_out = True
+                    proc.terminate()
+                    break
+                time.sleep(0.2)
 
-        try:
-            stdout, stderr = proc.communicate(timeout=15)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            stdout, stderr = proc.communicate()
+            try:
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
+
+            out_fh.seek(0)
+            err_fh.seek(0)
+            stdout = out_fh.read().decode("utf-8", errors="replace")
+            stderr = err_fh.read().decode("utf-8", errors="replace")
 
         if cancelled:
             return ImageBuildResult(

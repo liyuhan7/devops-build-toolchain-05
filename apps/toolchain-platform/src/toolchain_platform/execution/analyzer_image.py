@@ -206,6 +206,7 @@ class AnalyzerOverlayBuilder:
         self,
         *,
         project_image_id: str,
+        project_image_tag: str | None = None,
         job_id: str,
         cancel_event: threading.Event | None = None,
     ) -> AnalyzerOverlayResult:
@@ -223,7 +224,7 @@ class AnalyzerOverlayBuilder:
             return AnalyzerOverlayResult(
                 project_image_id=project_image_id,
                 analyzer_image_id=project_image_id,
-                analyzer_image_tag=project_image_id,
+                analyzer_image_tag=project_image_tag or project_image_id,
                 cache_hit=True,
                 overlay_applied=False,
                 recipe_version=ANALYZER_RECIPE_VERSION,
@@ -238,8 +239,10 @@ class AnalyzerOverlayBuilder:
             project_image_id=project_image_id,
             mirror_policy=self.mirror_policy,
         )
+        # BuildKit 不接受本地 sha256:<id> 作为 FROM 引用，优先使用同一镜像的本地 tag 派生
+        from_ref = project_image_tag or project_image_id
         dockerfile_text = render_analyzer_dockerfile(
-            project_image_ref=project_image_id,
+            project_image_ref=from_ref,
             fingerprint=before_fp,
             mirror_policy=self.mirror_policy,
         )

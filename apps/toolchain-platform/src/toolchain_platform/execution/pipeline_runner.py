@@ -386,6 +386,7 @@ class DockerPipelineExecutor:
             overlay_builder = AnalyzerOverlayBuilder(docker)
             overlay_res = overlay_builder.ensure_analyzer_image(
                 project_image_id=draft_res.image_id,
+                project_image_tag=draft_res.image_tag,
                 job_id=job_id,
                 cancel_event=cancel_event,
             )
@@ -558,6 +559,7 @@ class DockerPipelineExecutor:
             )
             c1_inc_wd = f"/workspace/c1_inc{workdir_rel}"
             c1_probe_wd = f"/workspace/c1_probe{workdir_rel}"
+            probe_prepare = f"{shlex.join(spec.build.prepare_command)} && " if spec.build.prepare_command else ""
             inc_script = (
                 "set -e; "
                 "rm -rf /workspace/c1_inc /workspace/c1_probe /workspace/trace_c1_inc /workspace/meta_c1 && "
@@ -567,6 +569,7 @@ class DockerPipelineExecutor:
                 "sleep 1.1 && "
                 f"{deleted_cmds} {copy_cmds} "
                 f"cd {shlex.quote(c1_probe_wd)} && "
+                f"{probe_prepare}"
                 f"({shlex.join(_make_dryrun_debug_command(spec.build.command))} > /workspace/meta_c1/make_debug.txt 2>&1 || true) && "
                 f"cd {shlex.quote(c1_inc_wd)} && "
                 f"strace -ff -s 4096 -e trace=file,process -o /workspace/trace_c1_inc/t {shlex.join(spec.build.command)} && "

@@ -88,6 +88,10 @@ def test_run_container_triggers_real_stop_and_remove_on_cancel(monkeypatch: pyte
         def poll(self):
             return self.returncode
 
+        def wait(self, timeout=None):
+            self.returncode = 137
+            return self.returncode
+
         def communicate(self, timeout=None):
             self.returncode = 137
             return ("", "stopped")
