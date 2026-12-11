@@ -7,10 +7,8 @@ import threading
 import time
 from typing import Any, Protocol
 
-from toolchain_platform.config import parse_project_spec
 from toolchain_platform.errors import PlatformError
-from toolchain_platform.repository import GitRepositoryManager
-from toolchain_platform.runner import Stage1SmokeRunner
+from toolchain_platform.execution.pipeline_runner import DockerPipelineExecutor
 from toolchain_platform.storage import PlatformStorage
 
 
@@ -26,82 +24,6 @@ class PipelineExecutorProtocol(Protocol):
     ) -> dict[str, Any]: ...
 
 
-class DefaultDockerPipelineExecutor:
-    """生产默认执行器：在受控命名卷与 Docker 引擎上推进只读快照与五阶段执行。"""
-
-    def execute(
-        self,
-        *,
-        job: dict[str, Any],
-        storage: PlatformStorage,
-        cancel_event: threading.Event,
-    ) -> dict[str, Any]:
-        job_id = job["job_id"]
-        spec = parse_project_spec(job["request"])
-        stages_by_name = {st["stage_name"]: st for st in job["stages"]}
-
-        # 阶段 1：只读仓库镜像与 C0/C1 快照
-        repo_stage = stages_by_name.get("repository_prepare")
-        if repo_stage:
-            storage.update_stage(repo_stage["stage_job_id"], status="RUNNING")
-            storage.append_log(job_id, repo_stage["stage_job_id"], "开始准备只读 Git 镜像与双提交快照")
-            if cancel_event.is_set():
-                storage.update_stage(repo_stage["stage_job_id"], status="CANCELLED")
-                return {"cancelled": True}
-            repo_mgr = GitRepositoryManager(storage.data_dir / "git-cache")
-            prepared = repo_mgr.prepare(spec, snapshot_dir=storage.data_dir / "snapshots" / job_id)
-            manifest_bytes = json.dumps(
-                {
-                    "base": prepared.base_manifest.to_dict(),
-                    "target": prepared.target_manifest.to_dict(),
-                    "diff": prepared.diff.to_dict(),
-                },
-                indent=2,
-                ensure_ascii=False,
-            ).encode("utf-8")
-            storage.publish_artifact(
-                job_id=job_id,
-                stage_job_id=repo_stage["stage_job_id"],
-                kind="SOURCE_MANIFEST",
-                filename="source-manifest.json",
-                content=manifest_bytes,
-                media_type="application/json",
-                source_commit=spec.source.target_commit,
-                configuration_id=spec.configuration_id(),
-            )
-            storage.update_stage(
-                repo_stage["stage_job_id"],
-                status="SUCCEEDED",
-                result={"changed_paths": list(prepared.diff.changed_paths)},
-            )
-            storage.append_log(
-                job_id,
-                repo_stage["stage_job_id"],
-                f"仓库快照准备完成，C0->C1 变更文件 {len(prepared.diff.changed_paths)} 个",
-            )
-
-        # 阶段 2+：通过受控容器运行器校验 Docker 引擎并执行构建验证骨架
-        draft_stage = stages_by_name.get("draft")
-        if draft_stage:
-            storage.update_stage(draft_stage["stage_job_id"], status="RUNNING")
-            storage.append_log(job_id, draft_stage["stage_job_id"], f"启动 DRAFT 环境准备 (mode={spec.draft.mode})")
-            smoke = Stage1SmokeRunner(data_dir=storage.data_dir)
-            smoke_result = smoke.run(spec, cancel_event=cancel_event)
-            storage.update_stage(
-                draft_stage["stage_job_id"],
-                status="SUCCEEDED",
-                result={"project_image_id": smoke_result.project_image_id},
-            )
-            return {
-                "configuration_id": spec.configuration_id(),
-                "project_image_id": smoke_result.project_image_id,
-                "analyzer_image_id": smoke_result.project_image_id,
-                "cleanup": smoke_result.cleanup_report,
-            }
-
-        return {"configuration_id": spec.configuration_id()}
-
-
 class PipelineScheduler:
     """受控后台单槽调度器：串行领取任务，提供实时 cancel_event 传递与优雅停止。"""
 
@@ -113,7 +35,7 @@ class PipelineScheduler:
         poll_interval: float = 0.1,
     ) -> None:
         self.storage = storage
-        self.executor = executor or DefaultDockerPipelineExecutor()
+        self.executor = executor or DockerPipelineExecutor()
         self.poll_interval = poll_interval
         self._stop_event = threading.Event()
         self._wake_event = threading.Event()

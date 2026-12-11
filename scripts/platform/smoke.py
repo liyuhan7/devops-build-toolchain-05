@@ -16,13 +16,21 @@ if str(PLATFORM_SRC) not in sys.path:
     sys.path.insert(0, str(PLATFORM_SRC))
 
 from toolchain_platform.config import ProjectSpecV1, load_project_spec, parse_project_spec  # noqa: E402
+from toolchain_platform.execution.pipeline_runner import DockerPipelineExecutor  # noqa: E402
+from toolchain_platform.reporting import build_json_report, render_html_report  # noqa: E402
 from toolchain_platform.runner import Stage1SmokeRunner  # noqa: E402
+from toolchain_platform.storage import PlatformStorage  # noqa: E402
 
 
-def _create_fixture_repo(repo_dir: Path) -> tuple[str, str]:
+def _create_fixture_repo(repo_dir: Path, *, base_image_override: str | None = None) -> tuple[str, str]:
     """基于 fixtures/platform/multifile_calc 创建独立临时 Git 仓库与 C0/C1 提交。"""
     src_fixture = REPO_ROOT / "fixtures" / "platform" / "multifile_calc"
     shutil.copytree(src_fixture, repo_dir)
+    if base_image_override:
+        (repo_dir / "Dockerfile").write_text(
+            f"FROM {base_image_override}\nWORKDIR /workspace\n",
+            encoding="utf-8",
+        )
 
     def git(*cmd: str) -> str:
         proc = subprocess.run(
@@ -54,10 +62,12 @@ def _create_fixture_repo(repo_dir: Path) -> tuple[str, str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="运行阶段 1 最小端到端执行骨架")
+    parser = argparse.ArgumentParser(description="运行端到端执行骨架或完整五阶段真容器闭环")
     parser.add_argument("--config", default=None, help="ProjectSpecV1 YAML/JSON 配置文件路径")
     parser.add_argument("--fixture", action="store_true", help="使用内置 multifile_calc 临时仓库运行")
-    parser.add_argument("--output-dir", default=None, help="结果 JSON 输出目录")
+    parser.add_argument("--full-pipeline", action="store_true", help="运行完整五阶段（含 C0/C1/增量对照与 6 步修复门禁）")
+    parser.add_argument("--base-image", default=None, help="可选：覆盖临时 fixture Dockerfile 的基础镜像（便于离线复用本地镜像）")
+    parser.add_argument("--output-dir", default=None, help="结果 JSON/HTML 输出目录")
     args = parser.parse_args()
 
     if not args.config and not args.fixture:
@@ -67,7 +77,7 @@ def main() -> int:
         tmp_path = Path(tmp_root)
         if args.fixture:
             repo_dir = tmp_path / "fixture-repo"
-            c0, c1 = _create_fixture_repo(repo_dir)
+            c0, c1 = _create_fixture_repo(repo_dir, base_image_override=args.base_image)
             spec: ProjectSpecV1 = parse_project_spec(
                 {
                     "schema_version": "toolchain-project-1",
@@ -85,14 +95,39 @@ def main() -> int:
                         "mode": "existing_dockerfile",
                         "dockerfile_path": "Dockerfile",
                     },
+                    "validation": {
+                        "shadow_full_check": True,
+                    },
                 }
             )
         else:
             spec = load_project_spec(args.config)
 
-        runner = Stage1SmokeRunner(data_dir=tmp_path / "platform-data")
-        result = runner.run(spec, output_dir=Path(args.output_dir) if args.output_dir else None)
-        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+        if args.full_pipeline:
+            import threading
+
+            storage = PlatformStorage(tmp_path / "platform-data")
+            proj = storage.create_project(spec)
+            job, _ = storage.create_pipeline_job(
+                project_id=proj["project_id"],
+                request_snapshot=spec.model_dump(mode="json"),
+            )
+            claimed = storage.claim_next_queued_job("cli-full-smoke")
+            assert claimed is not None
+            executor = DockerPipelineExecutor(installation_id="smoke-e2e")
+            outcome = executor.execute(job=claimed, storage=storage, cancel_event=threading.Event())
+            final_job = storage.finish_job(job["job_id"], status="SUCCEEDED", outcome=outcome)
+            report = build_json_report(final_job)
+            if args.output_dir:
+                out_dir = Path(args.output_dir)
+                out_dir.mkdir(parents=True, exist_ok=True)
+                (out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+                (out_dir / "report.html").write_text(render_html_report(report), encoding="utf-8")
+            sys.stdout.buffer.write((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8", errors="replace"))
+        else:
+            runner = Stage1SmokeRunner(data_dir=tmp_path / "platform-data")
+            result = runner.run(spec, output_dir=Path(args.output_dir) if args.output_dir else None)
+            sys.stdout.buffer.write((json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n").encode("utf-8", errors="replace"))
     return 0
 
 

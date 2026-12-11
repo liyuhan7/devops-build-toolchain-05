@@ -123,6 +123,8 @@ class GitRepositoryManager:
         cmd = [
             self.git_executable,
             "-c",
+            "core.autocrlf=false",
+            "-c",
             f"core.hooksPath={self.empty_hooks_dir}",
             "-c",
             "protocol.ext.allow=never",
