@@ -567,10 +567,11 @@ class DockerPipelineExecutor:
                 "sleep 1.1 && "
                 f"{deleted_cmds} {copy_cmds} "
                 f"cd {shlex.quote(c1_probe_wd)} && "
-                f"({shlex.join(_make_database_command(spec.build.command))} > /workspace/meta_c1/make_db.txt 2>/dev/null || true) && "
                 f"({shlex.join(_make_dryrun_debug_command(spec.build.command))} > /workspace/meta_c1/make_debug.txt 2>&1 || true) && "
                 f"cd {shlex.quote(c1_inc_wd)} && "
-                f"strace -ff -s 4096 -e trace=file,process -o /workspace/trace_c1_inc/t {shlex.join(spec.build.command)}"
+                f"strace -ff -s 4096 -e trace=file,process -o /workspace/trace_c1_inc/t {shlex.join(spec.build.command)} && "
+                # 遵循 BuildChecker (TSE '25)：在真实增量构建完成后采集 make -p 数据库，确保 -include *.d 自动依赖完整可见
+                f"({shlex.join(_make_database_command(spec.build.command))} > /workspace/meta_c1/make_db.txt 2>/dev/null || true)"
             )
             inc_run = run_in_analyzer(
                 stage_tag="ec-c1",
@@ -595,16 +596,15 @@ class DockerPipelineExecutor:
                 ib_traced = analyze_generic_trace(ec_path / "trace", "/workspace/c1_inc", initial_cwd=c1_inc_wd)
                 c1_db_text = (ec_path / "meta" / "make_db.txt").read_text(encoding="utf-8", errors="replace")
                 c1_debug_text = (ec_path / "meta" / "make_debug.txt").read_text(encoding="utf-8", errors="replace")
-                c1_declared = parse_make_database_single(c1_db_text, c1_probe_wd, "/workspace/c1_probe")
+                c1_declared = parse_make_database_single(c1_db_text, c1_inc_wd, "/workspace/c1_inc")
                 c1_recipe_digests = _parse_make_debug_recipes(c1_debug_text, c1_probe_wd, "/workspace/c1_probe")
 
             ibgraph_actual = {t: info["dependencies"] for t, info in ib_traced["actual"].items()}
-            # 过滤掉纯目录创建规则（无普通前置依赖且未被基线或增量构建观察为文件产出的目录目标，如 mkdir -p build）
-            c1_declared = {
-                t: info
-                for t, info in c1_declared.items()
-                if t in baseline.targets or t in ibgraph_actual or bool(info.regular_deps)
-            }
+            # 仅保留本次 build.command 实际构建范围内的目标（排除未请求的测试/安装目标及纯目录创建规则）
+            in_build_scope = set(baseline.targets.keys()) | set(ibgraph_actual.keys())
+            if c1_recipe_digests:
+                in_build_scope |= {t for t in c1_recipe_digests if t in c1_declared and bool(c1_declared[t].regular_deps)}
+            c1_declared = {t: info for t, info in c1_declared.items() if t in in_build_scope}
             # 为增量分析构造每目标编译命令（compile_cwd 统一归一化为相对仓库根路径，避免临时目录前缀触发误刷新）
             c1_compile_cmds: dict[str, tuple[list[str], str]] = {}
             for t in c1_declared:
