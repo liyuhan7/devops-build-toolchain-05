@@ -19,6 +19,18 @@ class SecretScanTests(unittest.TestCase):
         key = 'sk-' + 'a' * 24
         self.assertTrue(scan_text(key, 'config.txt'))
 
+    def test_jsmn_token_expressions_are_not_secrets(self):
+        expressions = (
+            'jsmn_alloc_token(parser, tokens, num_tokens)',
+            '&tokens[parser->toknext - 1]',
+            '&tokens[token->parent]',
+        )
+        assignment = 'token' + ' = '
+        for expression in expressions:
+            with self.subTest(expression=expression):
+                self.assertEqual(scan_text(assignment + expression + ';', 'jsmn.h'), [])
+                self.assertTrue(scan_text(assignment + '"' + expression + '";', 'config.c'))
+
 
 if __name__ == '__main__':
     unittest.main()

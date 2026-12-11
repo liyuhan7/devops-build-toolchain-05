@@ -12,6 +12,7 @@ on:
       - 'scripts/secret_scan.py'
       - 'services/**'
       - 'fixtures/e12/**'
+      - 'fixtures/e13-upstream/**'
       - 'fixtures/e3/echecker/**'
       - 'fixtures/echecker/**'
       - 'tests/e13_e14/**'

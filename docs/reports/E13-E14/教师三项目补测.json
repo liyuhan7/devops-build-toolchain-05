@@ -1,0 +1,198 @@
+{
+  "operator": "李宇瀚 241250029",
+  "ai_execution": "Codex 受用户委托执行；不代表人工 Review 或教师最终判定",
+  "issue": 79,
+  "supplement_pr": 90,
+  "baseline_commit": "a25cbbbef715f47420af26e0d137d376aba029d1",
+  "first_run_started_at_utc": "2026-12-06T15:13:07.581399+00:00",
+  "verification": {
+    "verified_at_utc": "2026-12-07T02:53:09.792524+00:00",
+    "cases": [
+      {
+        "case": "H1-jsmn",
+        "status": "SUCCEEDED",
+        "exit_code": 0,
+        "toolchain_commit": "a25cbbbef715f47420af26e0d137d376aba029d1",
+        "toolchain_dirty": false,
+        "base": "66a6dafcc20cea76bf017923d3db725d78407845",
+        "target": "948a1d30cd758d32d45a50f788e5a95fb1d89c69",
+        "job_id": "job-0dc55a228d3d4d6c9e52a40d0dd144e1",
+        "trace_id": "trace-68aca57f683f49cd9183f917d1ac45c7",
+        "image_id": "sha256:0daf7522017f93c5571a8f38df8722713417cac2e40d02e72a181df7603cce75",
+        "platform": "linux/amd64",
+        "artifact_count": 21,
+        "input_unchanged": true,
+        "report_sha256": "07217ca1d15eaec889409240dd72075ea164b2e21f8b87379ffbfcaf75cbc095",
+        "patch_sha256": "8598e9b539354b5b628a6d992932cf1602c8acf6c75e75af3a73ba32f3fe51ba",
+        "result_sha256": "f8d44b5e56d2b4f36e86ddbed83bf92cdc3630c51413fffc88562eb295ae1e6e",
+        "findings": [
+          {
+            "type": "MISSING",
+            "target": "helper.o",
+            "dependency": "extra.h"
+          }
+        ],
+        "remaining_findings": [],
+        "validation": {
+          "accepted": true,
+          "checks": {
+            "patch_applies": true,
+            "build": true,
+            "test": true,
+            "header_change": true,
+            "no_missing": true
+          },
+          "error": null,
+          "source_unchanged": false,
+          "rollback": false
+        },
+        "evidence": "/root/e13-upstream-retest/work/upstream-supplement/H1-jsmn-integrated"
+      },
+      {
+        "case": "H2-inih",
+        "status": "SUCCEEDED",
+        "exit_code": 0,
+        "toolchain_commit": "a25cbbbef715f47420af26e0d137d376aba029d1",
+        "toolchain_dirty": false,
+        "base": "aafc740a2cac05a74541abede93b7d59ed23b87f",
+        "target": "3aadb81763c79651e4dfa99b725ba921ee2b8a39",
+        "job_id": "job-edecea2140d64840a5033418765ea0a1",
+        "trace_id": "trace-408537ec15f04c2a9b7e30ed1ec6b344",
+        "image_id": "sha256:e9e8d1a8bf1517a04e72732fd0b9bf5634d93d8f2ae3138fa0a948cc13634071",
+        "platform": "linux/amd64",
+        "artifact_count": 21,
+        "input_unchanged": true,
+        "report_sha256": "da5e5474de93ef171e1064c079ad7f42dd1ecc2be23f67547216d6ebec772016",
+        "patch_sha256": "2c9db75d9a84e3271257c94bae1fa67dd007c455d1db920c2d94b0ae92b5b4ac",
+        "result_sha256": "a951cd6de0370472bb03c298245c934fe722423e5e602bddedf7747a4c981a3e",
+        "findings": [
+          {
+            "type": "MISSING",
+            "target": "main.o",
+            "dependency": "extra.h"
+          },
+          {
+            "type": "REDUNDANT",
+            "target": "main.o",
+            "dependency": "unused.h"
+          }
+        ],
+        "remaining_findings": [
+          {
+            "type": "REDUNDANT",
+            "target": "main.o",
+            "dependency": "unused.h",
+            "evidence": [
+              {
+                "source": "make_database",
+                "artifact": "make-db.txt",
+                "line": 1054,
+                "declaration": "main.o: main.c config.h unused.h extra.h"
+              }
+            ],
+            "scope": "Not observed in this recipe job under this build configuration"
+          }
+        ],
+        "validation": {
+          "accepted": true,
+          "checks": {
+            "patch_applies": true,
+            "build": true,
+            "test": true,
+            "header_change": true,
+            "no_missing": true
+          },
+          "error": null,
+          "source_unchanged": false,
+          "rollback": false
+        },
+        "evidence": "/root/e13-upstream-retest/work/upstream-supplement/H2-inih-integrated"
+      },
+      {
+        "case": "H3-tiny-aes",
+        "status": "SUCCEEDED",
+        "exit_code": 0,
+        "toolchain_commit": "a25cbbbef715f47420af26e0d137d376aba029d1",
+        "toolchain_dirty": false,
+        "base": "dc8099306d7023b7337328d718149973e7b17978",
+        "target": "5640bb69a01e64559207e9f74d15a9ae71a4d0f3",
+        "job_id": "job-d3558d5db78b48d4bba2b11db020172b",
+        "trace_id": "trace-4837c4418284423f8f820c3bf04c586a",
+        "image_id": "sha256:d110da061579a2ffdc18e8e4a9b77fae9098bcfb2cd64e96302d8fdf1a6a08d9",
+        "platform": "linux/amd64",
+        "artifact_count": 21,
+        "input_unchanged": true,
+        "report_sha256": "811fae39ea312cca846e6ea9d84b83fa257b89f59f9d7b8a38af0a14e14208dd",
+        "patch_sha256": "ccd510fc4ebbd03405bf0f0e73c1624e9d5a88480de0820aebe8f781e41773b5",
+        "result_sha256": "9da6c89a776bbaf199251516775f81ee0fe9cf07d29abd4a7da0e6e6de62ed32",
+        "findings": [
+          {
+            "type": "MISSING",
+            "target": "helper.o",
+            "dependency": "extra.h"
+          }
+        ],
+        "remaining_findings": [],
+        "validation": {
+          "accepted": true,
+          "checks": {
+            "patch_applies": true,
+            "build": true,
+            "test": true,
+            "header_change": true,
+            "no_missing": true
+          },
+          "error": null,
+          "source_unchanged": false,
+          "rollback": false
+        },
+        "evidence": "/root/e13-upstream-retest/work/upstream-supplement/H3-tiny-aes-integrated"
+      }
+    ]
+  },
+  "input": {
+    "archive_sha256": "d9818c5f34d6ff5b6016222dabd7f56daca09ceaa5f525be214e146e3d485435",
+    "cases": [
+      {
+        "case": "H1-jsmn",
+        "base": "66a6dafcc20cea76bf017923d3db725d78407845",
+        "target": "948a1d30cd758d32d45a50f788e5a95fb1d89c69",
+        "upstream": "Original project: https://github.com/zserge/jsmn\nPinned upstream commit: 25647e692c7906b96ffd2b05ca54c097948e879c\nThe course fixture retains the upstream core and license; main.c, Makefile, Dockerfile and the helper wrapper are course additions.\nUpstream file hashes: {\"jsmn.h\": \"c04533e9181e1e33baceb0f55ac449b05145bb936e8c68cc77dfe0d8277514fb\"}\n",
+        "request": "/root/e13-upstream-retest/work/upstream-supplement/adapted-inputs/e13-upstream-student/H1-jsmn/request-e12.json",
+        "original_candidate_sha256": "2ac5ae7cd7e296cb30e78e6f740642b76d8c4286356a2a5ad1dba5d4ebc7a6e7",
+        "integration_candidate_sha256": "8314aad538535ab365c6a998d9d2cdb6d9dad0bd88c5e37dc70ea22b93085cd4",
+        "adaptation": "候选安装依赖补充 git strace；项目提交和原始候选不变"
+      },
+      {
+        "case": "H2-inih",
+        "base": "aafc740a2cac05a74541abede93b7d59ed23b87f",
+        "target": "3aadb81763c79651e4dfa99b725ba921ee2b8a39",
+        "upstream": "Original project: https://github.com/benhoyt/inih\nPinned upstream commit: 611ab51f8dd7ec583543815b0de693495045fbf8\nThe course fixture retains the upstream core and license; main.c, Makefile, Dockerfile and the helper wrapper are course additions.\nUpstream file hashes: {\"helper.c\": \"49635826cc1ae71209ba88cdad0640d7d1a079779ee24c521efd1e06f4a60633\", \"ini.h\": \"db3995229183d50d42cb675bf048f04525aed857fe3e4e39a54a1d7dd2f0f2e9\"}\n",
+        "request": "/root/e13-upstream-retest/work/upstream-supplement/adapted-inputs/e13-upstream-student/H2-inih/request-e12.json",
+        "original_candidate_sha256": "7bf4b0b9861137354132a2a7676b567ec2de1f0ee71161034a27e8a7b06f4e90",
+        "integration_candidate_sha256": "f1e25df27f06b421ba29f62e346c0493d410c72e4410bca2b85e045398c45a7b",
+        "adaptation": "候选安装依赖补充 git strace；项目提交和原始候选不变"
+      },
+      {
+        "case": "H3-tiny-aes",
+        "base": "dc8099306d7023b7337328d718149973e7b17978",
+        "target": "5640bb69a01e64559207e9f74d15a9ae71a4d0f3",
+        "upstream": "Original project: https://github.com/kokke/tiny-AES-c\nPinned upstream commit: 23856752fbd139da0b8ca6e471a13d5bcc99a08d\nThe course fixture retains the upstream core and license; main.c, Makefile, Dockerfile and the helper wrapper are course additions.\nUpstream file hashes: {\"aes.h\": \"9f74a4de3bd11621ff6e8fb9b352b060f699e6c1c67f81a22d104aacad61a23b\", \"helper.c\": \"f7f78b44654efd3542b6886923dd05194286807ebcfeb078ea05d21fe901ee9e\"}\n",
+        "request": "/root/e13-upstream-retest/work/upstream-supplement/adapted-inputs/e13-upstream-student/H3-tiny-aes/request-e12.json",
+        "original_candidate_sha256": "08305c26b934d66ed96bd0ea149a597fcbe0be23d363511ab75037c51476eee9",
+        "integration_candidate_sha256": "e94bea40af11047436afab7b1a991ea96efc9282dcdc25803a3ec96304b1d94c",
+        "adaptation": "候选安装依赖补充 git strace；项目提交和原始候选不变"
+      }
+    ]
+  },
+  "scanner_sha256": "01b712e3a014f9b4799576839edeb2c0b9bd81f104f354bd45c61d56aa5f7019",
+  "preparation_sha256": "43e32623ccd5f228cd8a01e03959870f357d12c017eb4b8d136e12934e24fa50",
+  "status": "三项目技术补测通过；PR #90 代码提交的 7 项 CI 通过；人工 Review 和课程总判定待完成",
+  "supplement_code_commit": "c64e34f10a5388c02763e344b83ab84e6fbd6d6c",
+  "ci": {
+    "commit": "c64e34f10a5388c02763e344b83ab84e6fbd6d6c",
+    "passed_workflows": 7,
+    "foundation_run": 47751581785,
+    "foundation_url": "https://github.com/liyuhan7/devops-build-toolchain-05/actions/runs/47751581785"
+  }
+}
