@@ -29,3 +29,32 @@ services:
     mem_limit: 1g
     pids_limit: 256
     security_opt: [no-new-privileges:true]
+
+  toolchain-platform:
+    build:
+      context: .
+      dockerfile: apps/toolchain-platform/Dockerfile
+    image: devops-build-toolchain-platform:local
+    ports:
+      - "${TOOLCHAIN_PORT:-8000}:8000"
+    environment:
+      TOOLCHAIN_DATA_DIR: /var/lib/toolchain-platform
+      TOOLCHAIN_LOCAL_IMPORT_ROOT: /imports
+      DRAFT_LLM_BASE_URL: ${DRAFT_LLM_BASE_URL:-}
+      DRAFT_LLM_API_KEY: ${DRAFT_LLM_API_KEY:-}
+      DRAFT_LLM_MODEL: ${DRAFT_LLM_MODEL:-}
+      DRAFT_LLM_TIMEOUT: ${DRAFT_LLM_TIMEOUT:-60}
+      APT_MIRROR: ${APT_MIRROR:-}
+      APK_MIRROR: ${APK_MIRROR:-}
+    volumes:
+      - toolchain_control_data:/var/lib/toolchain-platform
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${TOOLCHAIN_IMPORTS_DIR:-./fixtures/platform}:/imports:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health', timeout=5)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  toolchain_control_data:

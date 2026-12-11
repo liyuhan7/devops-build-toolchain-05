@@ -290,13 +290,24 @@ def create_app(
         scheduler.notify()
         return retried
 
-    # ---- 可选静态前端托管（构建 web/dist 后自动启用） ----
-    dist_path = (
-        Path(web_dist_dir).resolve()
-        if web_dist_dir
-        else (Path(__file__).resolve().parents[4] / "web" / "dist")
+    # ---- 可选静态前端托管（显式参数 > 环境变量 > 当前工作目录 > 源码树回退） ----
+    candidate_dists: list[Path] = []
+    if web_dist_dir:
+        candidate_dists.append(Path(web_dist_dir).resolve())
+    env_dist = os.environ.get("TOOLCHAIN_WEB_DIST_DIR", "").strip()
+    if env_dist:
+        candidate_dists.append(Path(env_dist).resolve())
+    candidate_dists.append((Path.cwd() / "web" / "dist").resolve())
+    try:
+        candidate_dists.append((Path(__file__).resolve().parents[4] / "web" / "dist").resolve())
+    except IndexError:
+        pass
+
+    dist_path = next(
+        (p for p in candidate_dists if p.is_dir() and (p / "index.html").is_file()),
+        None,
     )
-    if dist_path.is_dir() and (dist_path / "index.html").is_file():
+    if dist_path is not None:
         assets_dir = dist_path / "assets"
         if assets_dir.is_dir():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="web-assets")

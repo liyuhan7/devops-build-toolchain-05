@@ -126,6 +126,15 @@ E11-B 组内集成的构建、测试、样例生成与复跑命令见 [B 组 E11
 | [`echecker-lab.yml`](.github/workflows/echecker-lab.yml) | Pull Request、推送到 `main`、手动 | 共用 A 组镜像与 BuildChecker 回归，EChecker E8—E11 实验及证据上传。检查名 `echecker-quality-gate` |
 | [`mdfixer-lab.yml`](.github/workflows/mdfixer-lab.yml) | 推送、Pull Request、手动 | B 组 MDFixer E8-E10 教学测试与阶段证据上传；检查名 `mdfixer-quality-gate` |
 
+## 通用构建依赖检测与修复平台
+
+在保留上述全部课程实验入口、契约与 CI 的前提下，仓库扩展了面向通用 C/C++ GNU Make 项目的端到端平台能力：
+
+- **控制平面**（[`apps/toolchain-platform/`](apps/toolchain-platform/)）：统一项目配置 `ProjectSpecV1`、只读 Git 镜像与跨平台无损快照、Docker 命名卷隔离执行平面、SQLite 六表状态机与取消/恢复、FastAPI REST/SSE 与 JSON/HTML 报告；
+- **通用引擎**（`services/{draft,buildchecker,echecker,mdfixer}/<pkg>/generic/`）：DRAFT 在线 OpenAI-compatible 自主迭代与双镜像 Analyzer Overlay、BuildChecker 递归 Make / 辅助 `.d` / 多步写入、EChecker 动态 IBGraph 增量与显式回退、MDFixer 确定性显式声明修复与六步验证门禁；
+- **轻量工作台**（[`web/`](web/)）：React + TypeScript 四页工作台（项目管理、任务执行、检测报告、修复详情），构建后由后端单容器托管；
+- **架构与部署指南**：见 [平台架构与运维指南](docs/guides/平台架构与运维指南.md)，支持根目录 `docker compose up --build -d` 一键启动与 `python scripts/platform/acceptance.py --levels 1,2` 验收。
+
 ## 协作约定
 
 任务从 Issue 开始，经任务分支、Commit、Pull Request、Review 到合并，使用 `Backlog / Ready / In progress / In review / Done` 跟踪状态；提交信息遵循 Conventional Commits。具体要求见 [CONTRIBUTING.md](CONTRIBUTING.md)，Issue 与 PR 模板位于 [`.github/`](.github/)。

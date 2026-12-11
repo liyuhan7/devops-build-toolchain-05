@@ -229,3 +229,16 @@ def test_running_cancel_and_restart_reconciliation(tmp_path: Path) -> None:
     reloaded = storage.get_job(orphan["job_id"])
     assert reloaded["status"] == "FAILED"
     assert reloaded["error"]["code"] == "WORKER_LOST"
+
+
+def test_env_web_dist_dir_and_packaged_migration_loading(tmp_path: Path, monkeypatch) -> None:
+    fake_dist = tmp_path / "custom-dist"
+    fake_dist.mkdir()
+    (fake_dist / "index.html").write_text("<html><body><div id='root'></div></body></html>", encoding="utf-8")
+    monkeypatch.setenv("TOOLCHAIN_WEB_DIST_DIR", str(fake_dist))
+
+    app = create_app(data_dir=tmp_path / "spa-data")
+    with TestClient(app) as client:
+        resp = client.get("/")
+        assert resp.status_code == 200
+        assert "id='root'" in resp.text

@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
+from importlib import resources as importlib_resources
 import json
 import os
 from pathlib import Path
@@ -33,8 +34,16 @@ def canonical_json(data: Any) -> str:
     return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def _migration_sql_path() -> Path:
-    return Path(__file__).resolve().parents[2] / "migrations" / "001_init.sql"
+def _load_migration_sql() -> str:
+    """优先从包内资源读取初始化 SQL，确保 wheel 非 editable 安装和源码运行均可用。"""
+    try:
+        packaged = importlib_resources.files("toolchain_platform").joinpath("migrations", "001_init.sql")
+        if packaged.is_file():
+            return packaged.read_text(encoding="utf-8")
+    except Exception:
+        pass
+    fallback = Path(__file__).resolve().parents[2] / "migrations" / "001_init.sql"
+    return fallback.read_text(encoding="utf-8")
 
 
 class PlatformStorage:
@@ -68,7 +77,7 @@ class PlatformStorage:
             conn.close()
 
     def _init_schema(self) -> None:
-        sql = _migration_sql_path().read_text(encoding="utf-8")
+        sql = _load_migration_sql()
         with self._connect(immediate=True) as conn:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             if version < 1:

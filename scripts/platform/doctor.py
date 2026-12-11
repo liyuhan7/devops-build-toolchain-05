@@ -154,7 +154,7 @@ def main() -> int:
             all_ok = False
 
     report["overall_ok"] = all_ok
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    sys.stdout.buffer.write((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8", errors="replace"))
     return 0 if all_ok else 1
 
 
