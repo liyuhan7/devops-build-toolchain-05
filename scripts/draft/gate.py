@@ -20,6 +20,8 @@ DOMESTIC_DEBIAN_HOSTS = (
     "mirrors.ustc.edu.cn",
 )
 SUPPORTED_BUILD_MIRRORS = {OFFICIAL_DEBIAN_HOST, *DOMESTIC_DEBIAN_HOSTS}
+DOMESTIC_REGISTRY_PREFIX = "m.daocloud.io/docker.io/"
+OFFICIAL_REGISTRY_PREFIX = "docker.io/"
 
 
 def adapt_build_mirror(text, mirror):
@@ -32,6 +34,14 @@ def adapt_build_mirror(text, mirror):
         count += adapted.count(prefix)
         adapted = adapted.replace(prefix, "https://" + mirror)
     return adapted, count
+
+
+def adapt_base_registry(text, mirror):
+    """使用官方 Debian 源构建时，将国内镜像加速前缀还原为官方 docker.io，保持不可变 digest 不变。"""
+    if mirror != OFFICIAL_DEBIAN_HOST:
+        return text, 0
+    count = text.count(DOMESTIC_REGISTRY_PREFIX)
+    return text.replace(DOMESTIC_REGISTRY_PREFIX, OFFICIAL_REGISTRY_PREFIX), count
 
 def evaluate(name, code, report):
     if name == "invalid-candidate":
@@ -178,7 +188,7 @@ def main():
                 broken_path.write_text(broken_text.replace(old_cmd, delayed_cmd), encoding="utf-8")
                 (case / "fault-injection.json").write_text(json.dumps({
                     "type": "DELAYED_CONTAINER_START", "delay_seconds": 10,
-                    "verify_timeout_seconds": 1, "source_files_changed": [],
+                    "verify_timeout_seconds": 3, "source_files_changed": [],
                     "changed_files": ["fixture/Dockerfile.broken", "candidate.Dockerfile"],
                     "note": "Controlled test mutation, not an additional model response"
                 }, indent=2), encoding="utf-8")
@@ -186,8 +196,15 @@ def main():
             if args.build_mirror is None:
                 path.write_text(text, encoding="utf-8")
             else:
-                # 只调整构建副本的软件源；候选原文与 --replay 的哈希校验保持不变。
+                # 调整构建副本的软件源与镜像仓库主机；候选原文与 --replay 哈希校验保持不变。
                 adapted, count = adapt_build_mirror(text, args.build_mirror)
+                adapted, reg_count = adapt_base_registry(adapted, args.build_mirror)
+                broken_path = source / "Dockerfile.broken"
+                broken_adapted, broken_reg_count = adapt_base_registry(
+                    broken_path.read_text(encoding="utf-8"), args.build_mirror
+                )
+                if broken_reg_count:
+                    broken_path.write_text(broken_adapted, encoding="utf-8")
                 (case / "source-candidate.Dockerfile").write_text(text, encoding="utf-8")
                 path.write_text(adapted, encoding="utf-8")
                 (case / "build-adaptation.json").write_text(json.dumps({
@@ -195,11 +212,14 @@ def main():
                     "from": sorted(DOMESTIC_DEBIAN_HOSTS),
                     "to": "https://" + args.build_mirror,
                     "replacement_count": count,
+                    "registry_from": DOMESTIC_REGISTRY_PREFIX if reg_count else None,
+                    "registry_to": OFFICIAL_REGISTRY_PREFIX if reg_count else None,
+                    "registry_replacement_count": reg_count,
                     "source_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
                     "build_sha256": hashlib.sha256(adapted.encode("utf-8")).hexdigest(),
-                    "reason": "CI 位于境外，构建副本改用官方源；候选原文与 replay 校验不变",
+                    "reason": "CI 位于境外，构建副本改用官方源与官方镜像地址；候选原文与 replay 校验不变",
                 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                print(f"[{name}] build mirror adapted: {count} replacement(s) -> https://{args.build_mirror}", flush=True)
+                print(f"[{name}] build mirror adapted: {count} apt, {reg_count} registry -> https://{args.build_mirror}", flush=True)
             expected = "intentionally wrong output" if name == "wrong-output" else "hello E3"
             # Buildx 可能通过客户端读取仓库凭据，服务容器需联网；构建产物运行时仍断网。
             command = ["docker", "run", "--rm", "--network", "bridge", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
@@ -209,7 +229,7 @@ def main():
                        "--mount", f"type=bind,src={path},dst=/candidate.Dockerfile,readonly",
                        "--mount", f"type=bind,src={evidence},dst=/evidence", args.image,
                        "python3", "-m", "draft", "auto-build", "--fixture", "/fixture", "--candidate", "/candidate.Dockerfile",
-                       "--out", "/evidence", "--expected-output", expected, "--timeout", str(args.build_timeout), "--verify-timeout", "1" if name == "runtime-timeout" else "30"]
+                       "--out", "/evidence", "--expected-output", expected, "--timeout", str(args.build_timeout), "--verify-timeout", "3" if name == "runtime-timeout" else "30"]
             code = run_logged(command, case, timeout=2 * args.build_timeout + 120)
             row = {"case": name, "passed": False, "exit_code": code}
             try:

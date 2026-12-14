@@ -1,0 +1,33 @@
+schema_version: toolchain-project-1
+name: zlib
+repository:
+  kind: https_git
+  locator: https://github.com/madler/zlib.git
+source:
+  base_commit: 5be708b7cc8799c8b401e0864b66e5456fecc3ff
+  target_commit: 358aaf67b33c3f87cbf03e6bd988507f896e05f6
+build:
+  system: gnu_make
+  workdir: .
+  prepare_command: ["./configure", "--static"]
+  clean_command: ["make", "clean"]
+  command: ["make", "-j1", "static"]
+  test_command: ["make", "teststatic"]
+  timeout_seconds: 600
+draft:
+  mode: replay
+  documents: ["README"]
+  replay_manifest: fixtures/platform/level3_zlib.Dockerfile
+  iteration_limit: 3
+  total_timeout_seconds: 900
+analysis:
+  engine_profile: generic-gnu-make-1
+  fallback_policy: full
+  refresh_cost_ratio: 0.8
+repair:
+  enabled: true
+  scope: current_missing
+  allowed_declaration_paths: ["Makefile", "Makefile.in"]
+  maximum_changed_files: 3
+validation:
+  shadow_full_check: true

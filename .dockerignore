@@ -8,3 +8,6 @@ data
 *.key
 __pycache__
 .pytest_cache
+.toolchain-data
+web/node_modules
+web/dist
