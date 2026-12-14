@@ -295,7 +295,7 @@ class DockerClient:
         )
         self.ledger.update_status(record.resource_id, "RUNNING")
 
-        # 使用临时文件承接子进程输出，彻底避免大日志写满 OS 管道缓冲区导致 poll 循环死锁
+        # 通过临时文件承接子进程输出，避免大日志填满管道缓冲区引发阻塞
         with tempfile.TemporaryFile(mode="w+b") as out_fh, tempfile.TemporaryFile(mode="w+b") as err_fh:
             proc = subprocess.Popen(
                 [self.docker_executable, "start", "--attach", name],
@@ -369,7 +369,7 @@ class DockerClient:
             args.extend(["--target", target])
         args.append(str(context_dir))
 
-        # 使用临时文件承接构建日志，防止 apt-get/编译大输出撑爆 PIPE 缓冲区死锁
+        # 通过临时文件承接构建日志，避免大输出填满管道缓冲区引发阻塞
         with tempfile.TemporaryFile(mode="w+b") as out_fh, tempfile.TemporaryFile(mode="w+b") as err_fh:
             proc = subprocess.Popen(
                 [self.docker_executable, *args],

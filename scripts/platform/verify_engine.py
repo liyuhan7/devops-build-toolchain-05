@@ -1,4 +1,4 @@
-"""阶段 3 通用引擎矩阵验证入口：一次性串联 BuildChecker、EChecker 与 MDFixer 通用单测。"""
+"""通用引擎矩阵验证入口：依次运行 BuildChecker、EChecker 与 MDFixer 通用单测。"""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def main() -> int:
         proc = subprocess.run(cmd, cwd=REPO_ROOT)
         if proc.returncode != 0:
             return proc.returncode
-    print("阶段 3 通用引擎矩阵验证全部通过。")
+    print("通用引擎矩阵验证全部通过。")
     return 0
 
 

@@ -110,7 +110,7 @@ def create_app(
             "local_import_root": os.environ.get("TOOLCHAIN_LOCAL_IMPORT_ROOT", "host"),
         }
 
-    # ---- 项目管理 ----
+    # 项目管理接口
 
     @app.post("/v1/projects", status_code=201)
     def create_project(payload: dict[str, Any]) -> dict[str, Any]:
@@ -130,7 +130,7 @@ def create_app(
         spec = parse_project_spec(payload.spec)
         return storage.update_project(project_id, spec, expected_version=payload.expected_version)
 
-    # ---- 流水线与单工具任务 ----
+    # 流水线与单工具任务接口
 
     def _build_job_spec_snapshot(project: dict[str, Any], payload: PipelineJobCreatePayload) -> ProjectSpecV1:
         cfg = json.loads(json.dumps(project["config"]))
@@ -290,7 +290,7 @@ def create_app(
         scheduler.notify()
         return retried
 
-    # ---- 可选静态前端托管（显式参数 > 环境变量 > 当前工作目录 > 源码树回退） ----
+    # 静态前端托管：按显式参数、环境变量、工作目录、源码树顺序查找构建产物
     candidate_dists: list[Path] = []
     if web_dist_dir:
         candidate_dists.append(Path(web_dist_dir).resolve())

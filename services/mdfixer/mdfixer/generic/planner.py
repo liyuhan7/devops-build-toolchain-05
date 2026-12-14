@@ -324,7 +324,7 @@ def plan_and_generate_patch(
         if not matched_rules:
             code = "IMPLICIT_RULE_UNSUPPORTED" if implicit_candidates else "AMBIGUOUS_DECLARATION"
             msg = (
-                f"目标 {target} 仅由隐式模式或后缀规则声明，MVP 确定性引擎拒绝修改隐式规则"
+                f"目标 {target} 仅由隐式模式或后缀规则声明，确定性修复引擎拒绝修改隐式规则"
                 if implicit_candidates
                 else f"未在受控 Makefile 中找到目标 {target} 的显式声明"
             )

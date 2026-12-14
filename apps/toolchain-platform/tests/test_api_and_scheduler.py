@@ -1,4 +1,4 @@
-"""阶段 4 统一应用层、SQLite 持久化、幂等、取消、重试、重启恢复与安全报告测试。"""
+"""控制平面 API、SQLite 持久化、幂等、取消、重试、重启恢复与报告安全测试。"""
 
 from __future__ import annotations
 

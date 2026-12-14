@@ -84,7 +84,7 @@ class PlatformStorage:
                 conn.executescript(sql)
                 conn.execute("PRAGMA user_version = 1")
 
-    # ---- 项目管理 ----
+    # 项目配置读写
 
     def create_project(self, spec: ProjectSpecV1) -> dict[str, Any]:
         project_id = f"proj-{uuid.uuid4().hex[:12]}"
@@ -169,7 +169,7 @@ class PlatformStorage:
             "updated_at": row["updated_at"],
         }
 
-    # ---- 任务与阶段生命周期 ----
+    # 任务与阶段生命周期状态机
 
     def create_pipeline_job(
         self,
@@ -467,7 +467,7 @@ class PlatformStorage:
                 )
         return recovered
 
-    # ---- 产物原子发布与日志 ----
+    # 产物原子发布与阶段日志
 
     def publish_artifact(
         self,

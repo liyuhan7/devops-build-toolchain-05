@@ -53,6 +53,7 @@ export interface JobStage {
   attempt_no: number;
   job_type: string | null;
   status: string;
+  result?: Record<string, unknown> | null;
   started_at: string | null;
   finished_at: string | null;
   error: { code: string; message: string } | null;
@@ -104,6 +105,33 @@ export interface FindingItem {
   ecosystem?: string;
 }
 
+export interface TargetComparison {
+  target: string;
+  actual_deps: string[];
+  declared_deps: string[];
+  missing: string[];
+  redundant: string[];
+  reused?: boolean;
+}
+
+export interface GateDetail {
+  key: string;
+  label: string;
+  passed: boolean;
+  summary: string;
+}
+
+export interface ProcessTrace {
+  changed_files?: {
+    added?: string[];
+    modified?: string[];
+    deleted?: string[];
+    renamed?: string[];
+  };
+  target_comparisons?: TargetComparison[];
+  gate_details?: GateDetail[];
+}
+
 export interface AnalysisReport {
   trace_id: string;
   job_id: string;
@@ -128,6 +156,7 @@ export interface AnalysisReport {
     resolved: (string | null)[][];
     unchanged: (string | null)[][];
   };
+  process_trace?: ProcessTrace;
   repair: {
     status?: string;
     reason_code?: string | null;

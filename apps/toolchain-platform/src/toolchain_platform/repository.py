@@ -125,6 +125,8 @@ class GitRepositoryManager:
             "-c",
             "core.autocrlf=false",
             "-c",
+            "core.longpaths=true",
+            "-c",
             f"core.hooksPath={self.empty_hooks_dir}",
             "-c",
             "protocol.ext.allow=never",
@@ -281,7 +283,7 @@ class GitRepositoryManager:
         if submodules:
             raise RepositoryError(
                 "UNSUPPORTED_REPOSITORY_FEATURE",
-                f"提交 {commit} 包含 Git 子模块，当前 MVP 不支持子模块分析: {submodules}",
+                f"提交 {commit} 包含 Git 子模块，当前不支持子模块分析: {submodules}",
                 details={"feature": "git_submodule", "paths": submodules},
             )
 
@@ -291,7 +293,7 @@ class GitRepositoryManager:
             if "filter=lfs" in attrs:
                 raise RepositoryError(
                     "UNSUPPORTED_REPOSITORY_FEATURE",
-                    f"提交 {commit} 使用了 Git LFS，当前 MVP 不支持 LFS 对象分析",
+                    f"提交 {commit} 使用了 Git LFS，当前不支持 LFS 对象分析",
                     details={"feature": "git_lfs"},
                 )
 

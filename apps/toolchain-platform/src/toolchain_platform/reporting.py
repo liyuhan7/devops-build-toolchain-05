@@ -44,6 +44,7 @@ def build_json_report(job: dict[str, Any]) -> dict[str, Any]:
         },
         "findings": findings,
         "delta": analysis.get("delta", {"introduced": [], "resolved": [], "unchanged": []}),
+        "process_trace": outcome.get("process_trace") or {},
         "repair": repair,
         "verification": verification,
         "stages": job.get("stages", []),

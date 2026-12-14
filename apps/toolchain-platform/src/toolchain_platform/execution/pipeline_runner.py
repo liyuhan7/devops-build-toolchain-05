@@ -217,7 +217,7 @@ class DockerPipelineExecutor:
             )
 
         try:
-            # ================= 阶段 1：只读 Git 仓库镜像与快照 =================
+            # 1. 只读 Git 仓库镜像与快照
             st_repo = stages["repository_prepare"]
             storage.update_stage(st_repo["stage_job_id"], status="RUNNING")
             storage.append_log(job_id, st_repo["stage_job_id"], "同步只读 Git 裸镜像并校验 C0/C1 祖先关系")
@@ -255,7 +255,7 @@ class DockerPipelineExecutor:
                 f"仓库快照完成：C0->C1 共 {len(prepared.diff.changed_paths)} 个变更文件",
             )
 
-            # ================= 阶段 2：DRAFT 环境构建实测 + Analyzer Overlay =================
+            # 2. DRAFT 环境构建实测与 Analyzer Overlay
             st_draft = stages["draft"]
             storage.update_stage(st_draft["stage_job_id"], status="RUNNING")
             storage.append_log(job_id, st_draft["stage_job_id"], f"启动 DRAFT 环境准备 (mode={spec.draft.mode})")
@@ -383,6 +383,7 @@ class DockerPipelineExecutor:
                 )
 
             # 派生或复用 Analyzer Overlay 双镜像，核验 git/strace/python3 与编译器指纹
+            storage.append_log(job_id, st_draft["stage_job_id"], "项目镜像构建与测试通过，正在检查并准备分析镜像叠加层")
             overlay_builder = AnalyzerOverlayBuilder(docker)
             overlay_res = overlay_builder.ensure_analyzer_image(
                 project_image_id=draft_res.image_id,
@@ -420,7 +421,7 @@ class DockerPipelineExecutor:
                 f"环境准备通过：project={draft_res.image_id[:19]} | analyzer={analyzer_image[:19]}",
             )
 
-            # ================= 阶段 3：BuildChecker C0 全量基线检测 =================
+            # 3. BuildChecker C0 全量基线检测
             st_c0 = stages["buildchecker_c0"]
             storage.update_stage(st_c0["stage_job_id"], status="RUNNING")
             storage.append_log(job_id, st_c0["stage_job_id"], "导入 C0 源码树并执行全量 strace + GNU Make 依赖采集")
@@ -541,7 +542,7 @@ class DockerPipelineExecutor:
                 f"MD={c0_full['compared']['summary']['missing_count']}，RD={c0_full['compared']['summary']['redundant_count']}",
             )
 
-            # ================= 阶段 4：EChecker C0->C1 真实动态增量分析 =================
+            # 4. EChecker C0->C1 增量依赖分析
             st_c1 = stages["echecker_c1"]
             storage.update_stage(st_c1["stage_job_id"], status="RUNNING")
             storage.append_log(job_id, st_c1["stage_job_id"], "保留 C0 构建树 mtime 并施加 C0->C1 变更，运行真实增量检测")
@@ -689,6 +690,50 @@ class DockerPipelineExecutor:
             if shadow_summary is not None:
                 analysis_payload["shadow_full_check"] = shadow_summary
 
+            # 汇总目标级“实际读取 vs Make 声明”对照表，供前端直观展示差集来源
+            final_actual_map: dict[str, list[str]] = {}
+            for t_name, deps in (inc_res.actual or {}).items():
+                final_actual_map[t_name] = sorted(deps)
+            if not final_actual_map:
+                for t_name, act_info in c0_full["traced"]["actual"].items():
+                    final_actual_map[t_name] = sorted(act_info["dependencies"])
+
+            target_comparisons: list[dict[str, Any]] = []
+            for t_name in sorted(set(final_actual_map.keys()) | set(c1_declared.keys())):
+                actual_list = final_actual_map.get(t_name, [])
+                decl_obj = c1_declared.get(t_name)
+                declared_list = sorted(inc_res.declared.get(t_name, [])) if inc_res.declared else (
+                    sorted(decl_obj.regular_deps) if decl_obj is not None else []
+                )
+                actual_set = set(actual_list)
+                declared_set = set(declared_list)
+                missing_list = sorted(actual_set - declared_set)
+                redundant_list = sorted(declared_set - actual_set)
+                target_comparisons.append(
+                    {
+                        "target": t_name,
+                        "actual_deps": actual_list,
+                        "declared_deps": declared_list,
+                        "missing": missing_list,
+                        "redundant": redundant_list,
+                        "reused": t_name in inc_res.reused_targets,
+                    }
+                )
+            target_comparisons.sort(
+                key=lambda item: (0 if (item["missing"] or item["redundant"]) else 1, item["target"])
+            )
+
+            process_trace: dict[str, Any] = {
+                "changed_files": {
+                    "added": list(prepared.diff.added),
+                    "modified": list(prepared.diff.modified),
+                    "deleted": list(prepared.diff.deleted),
+                    "renamed": [f"{old} -> {new}" for old, new in prepared.diff.renamed],
+                },
+                "target_comparisons": target_comparisons,
+                "gate_details": [],
+            }
+
             storage.publish_artifact(
                 job_id=job_id,
                 stage_job_id=st_c1["stage_job_id"],
@@ -717,7 +762,7 @@ class DockerPipelineExecutor:
                 f"新增缺陷={len(inc_res.delta['introduced'])}",
             )
 
-            # ================= 阶段 5：MDFixer 确定性显式修复与 6 步真容器门禁 =================
+            # 5. MDFixer 显式依赖修复与六步容器门禁
             st_fix = stages["mdfixer_repair"]
             repair_payload: dict[str, Any] = {"status": "SKIPPED", "reason_code": "REPAIR_DISABLED"}
             verify_payload: dict[str, Any] = {"outcome": "NOT_RUN"}
@@ -759,9 +804,11 @@ class DockerPipelineExecutor:
                 else:
                     storage.append_log(job_id, st_fix["stage_job_id"], f"已生成确定性补丁 ({len(plan.actions)} 项)，开始 6 步隔离容器门禁验证")
                     sandbox_wd = f"/workspace/repair_sandbox{workdir_rel}"
+                    gate_notes: dict[str, str] = {}
 
                     class _DockerRepairSandbox:
                         def apply_patch(self, unified_diff: str) -> tuple[bool, str]:
+                            storage.append_log(job_id, st_fix["stage_job_id"], "门禁 1/6：校验并在隔离副本应用 Makefile 修复补丁")
                             workspace.seed_tar_archive(prepared.target_archive, target_subdir="repair_sandbox", helper_image=analyzer_image)
                             with tempfile.TemporaryDirectory(prefix="tc-patch-") as ptmp:
                                 ptar = Path(ptmp) / "patch.tar"
@@ -779,9 +826,12 @@ class DockerPipelineExecutor:
                                 workdir="/workspace/repair_sandbox",
                                 timeout=60,
                             )
-                            return res.exit_code == 0, (res.stderr or res.stdout).strip()
+                            ok = res.exit_code == 0
+                            gate_notes["patch_applies"] = "补丁无冲突应用至隔离副本" if ok else "补丁应用失败"
+                            return ok, (res.stderr or res.stdout).strip()
 
                         def run_fresh_build(self) -> tuple[bool, str]:
+                            storage.append_log(job_id, st_fix["stage_job_id"], "门禁 2/6：在打补丁副本中执行全新清理与构建")
                             parts = ["set -e"]
                             if spec.build.prepare_command:
                                 parts.append(shlex.join(spec.build.prepare_command))
@@ -795,9 +845,12 @@ class DockerPipelineExecutor:
                                 shell_cmd=" && ".join(parts),
                                 workdir=sandbox_wd,
                             )
-                            return res.exit_code == 0, (res.stderr or res.stdout)[-500:]
+                            ok = res.exit_code == 0
+                            gate_notes["fresh_build"] = "清理后全量构建退出码为 0" if ok else f"全量构建失败 (exit={res.exit_code})"
+                            return ok, (res.stderr or res.stdout)[-500:]
 
                         def run_tests(self) -> tuple[bool, str]:
+                            storage.append_log(job_id, st_fix["stage_job_id"], "门禁 3/6：运行项目自有功能测试套件")
                             res = run_in_analyzer(
                                 stage_tag="fix-tst",
                                 stage_job_id=st_fix["stage_job_id"],
@@ -805,9 +858,12 @@ class DockerPipelineExecutor:
                                 shell_cmd=shlex.join(spec.build.test_command),
                                 workdir=sandbox_wd,
                             )
-                            return res.exit_code == 0, (res.stderr or res.stdout)[-500:]
+                            ok = res.exit_code == 0
+                            gate_notes["project_test"] = "项目功能测试全部通过" if ok else f"功能测试失败 (exit={res.exit_code})"
+                            return ok, (res.stderr or res.stdout)[-500:]
 
                         def run_noop_make(self, targets: list[str]) -> tuple[bool, str]:
+                            storage.append_log(job_id, st_fix["stage_job_id"], "门禁 4/6：执行空跑 make 确认无多余重建")
                             stat_expr = " ".join(shlex.quote(f"/workspace/repair_sandbox/{t}") for t in targets)
                             script = (
                                 "set -e; "
@@ -823,9 +879,12 @@ class DockerPipelineExecutor:
                                 shell_cmd=script,
                                 workdir=sandbox_wd,
                             )
-                            return res.exit_code == 0, (res.stderr or res.stdout)[-300:]
+                            ok = res.exit_code == 0
+                            gate_notes["noop_make"] = "未改源码时目标 mtime 保持不变" if ok else "空跑触发了非预期重建"
+                            return ok, (res.stderr or res.stdout)[-300:]
 
                         def probe_header_incremental_rebuild(self, header: str, targets: list[str]) -> list[HeaderProbeResult]:
+                            storage.append_log(job_id, st_fix["stage_job_id"], f"门禁 5/6：触碰缺失头文件 {header} 验证普通 make 触发重编")
                             probe_dir = f"/workspace/repair_probe_{uuid.uuid4().hex[:6]}"
                             probe_wd = f"{probe_dir}{workdir_rel}"
                             hdr_path = f"{probe_dir}/{header}"
@@ -854,9 +913,10 @@ class DockerPipelineExecutor:
                                 workdir="/workspace",
                             )
                             if res.exit_code != 0:
+                                gate_notes["header_freshness"] = f"触碰 {header} 后增量构建失败"
                                 return [HeaderProbeResult(header, t, 0, 0, False, False, res.exit_code) for t in targets]
                             data = json.loads(res.stdout.strip().splitlines()[-1])
-                            return [
+                            probes = [
                                 HeaderProbeResult(
                                     header=header,
                                     target=t,
@@ -868,17 +928,27 @@ class DockerPipelineExecutor:
                                 )
                                 for t in targets
                             ]
+                            all_rebuilt = all(p.rebuilt_observed and p.header_hash_unchanged and p.exit_code == 0 for p in probes)
+                            gate_notes["header_freshness"] = (
+                                f"触碰 {header} 后 {', '.join(targets)} 均触发增量重编" if all_rebuilt else f"触碰 {header} 未能触发目标重编"
+                            )
+                            return probes
 
                         def run_full_recheck(self) -> RecheckOutcome:
+                            storage.append_log(job_id, st_fix["stage_job_id"], "门禁 6/6：对打补丁副本重跑全量 BuildChecker 复检缺失依赖")
                             try:
                                 rec = _run_full_buildchecker_in_subdir("repair_sandbox", "fix-rechk", st_fix["stage_job_id"])
                                 summary = rec["compared"]["summary"]
+                                rem_md = int(summary["missing_count"])
+                                rem_rd = int(summary["redundant_count"])
+                                gate_notes["full_recheck"] = f"复检剩余缺失 {rem_md} 条，保留冗余 {rem_rd} 条"
                                 return RecheckOutcome(
                                     status="SUCCEEDED",
-                                    remaining_missing=int(summary["missing_count"]),
-                                    remaining_redundant=int(summary["redundant_count"]),
+                                    remaining_missing=rem_md,
+                                    remaining_redundant=rem_rd,
                                 )
                             except Exception as exc:
+                                gate_notes["full_recheck"] = f"全量复检异常: {exc}"
                                 return RecheckOutcome(status="FAILED", remaining_missing=-1, remaining_redundant=-1, error_message=str(exc))
 
                         def discard_sandbox(self) -> None:
@@ -899,6 +969,23 @@ class DockerPipelineExecutor:
                         executor=_DockerRepairSandbox(),
                     )
                     verify_payload = ver_report.to_dict()
+                    gate_meta = [
+                        ("patch_applies", "补丁应用"),
+                        ("fresh_build", "全新构建"),
+                        ("project_test", "功能测试"),
+                        ("noop_make", "空跑对照"),
+                        ("header_freshness", "头文件增量验证"),
+                        ("full_recheck", "全量复检无缺失"),
+                    ]
+                    process_trace["gate_details"] = [
+                        {
+                            "key": g_key,
+                            "label": g_label,
+                            "passed": bool(ver_report.gates.get(g_key, False)),
+                            "summary": gate_notes.get(g_key, "已执行验证" if ver_report.gates.get(g_key) else "未通过"),
+                        }
+                        for g_key, g_label in gate_meta
+                    ]
                     if ver_report.outcome == "ACCEPTED":
                         patch_bytes = plan.unified_diff.encode("utf-8")
                         storage.publish_artifact(
@@ -928,6 +1015,7 @@ class DockerPipelineExecutor:
                 "project_image_id": draft_res.image_id,
                 "analyzer_image_id": analyzer_image,
                 "analysis": analysis_payload,
+                "process_trace": process_trace,
                 "repair": repair_payload,
                 "verification": verify_payload,
                 "cleanup": cleanup_report,

@@ -1,4 +1,4 @@
-"""阶段 1 端到端冒烟入口：支持直接加载 ProjectSpecV1 YAML 或基于内置 fixture 构建临时仓库实跑。"""
+"""平台端到端冒烟入口：支持加载 ProjectSpecV1 YAML 或内置样例在容器内运行完整流水线。"""
 
 from __future__ import annotations
 
