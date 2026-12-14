@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="四篇论文契约流转与 DevOps 双轨协作全流程架构图">
+  <title>四篇论文契约流转与 DevOps 双轨协作全流程架构图</title>
+  <rect x="0" y="0" width="1200" height="560" rx="14" fill="#0F172A"/>
+
+  <!-- 标题 -->
+  <text x="36" y="42" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="20" font-weight="700" fill="#F8FAFC">四篇论文复现链路与 DevOps 工程协作全景</text>
+  <text x="36" y="66" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#94A3B8">上半部：四论文输入输出与公共契约交接边界（A05 / B05 分工）  |  下半部：E2–E14 课程 DevOps 协作、门禁与演进闭环</text>
+
+  <!-- 上半部：四论文契约流转 -->
+  <rect x="28" y="84" width="1144" height="232" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="48" y="112" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#38BDF8">1. 四篇论文复现与跨组产物交接（以 E2 JSON Schema 与 SHA-256 哈希冻结边界）</text>
+
+  <!-- Stage 1: DRAFT -->
+  <rect x="48" y="128" width="248" height="168" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+  <rect x="48" y="128" width="248" height="32" rx="8" fill="#0C4A6E"/>
+  <text x="64" y="149" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#E0F2FE">DRAFT (ICSE '26) · B05</text>
+  <text x="64" y="182" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 文档预处理与错误关键词提取</text>
+  <text x="64" y="206" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 交替提示修复与容器实测验证</text>
+  <text x="64" y="230" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 教学重放 + OpenAI 兼容迭代</text>
+  <text x="64" y="262" font-family="Consolas, Microsoft YaHei, monospace" font-size="12" fill="#38BDF8">产出: project_image + 验证日志</text>
+  <text x="64" y="282" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">services/draft/</text>
+
+  <line x1="296" y1="212" x2="326" y2="212" stroke="#38BDF8" stroke-width="2"/>
+  <polygon points="324,206 334,212 324,218" fill="#38BDF8"/>
+
+  <!-- Stage 2: BuildChecker -->
+  <rect x="336" y="128" width="248" height="168" rx="8" fill="#0F172A" stroke="#60A5FA" stroke-width="1.2"/>
+  <rect x="336" y="128" width="248" height="32" rx="8" fill="#1E3A8A"/>
+  <text x="352" y="149" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#DBEAFE">BuildChecker (TSE '25) · A05</text>
+  <text x="352" y="182" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• strace -ff 采集真实文件读取边</text>
+  <text x="352" y="206" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• make -pn 解析声明依赖图</text>
+  <text x="352" y="230" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 目标粒度集合差判 MISSING/RD</text>
+  <text x="352" y="262" font-family="Consolas, Microsoft YaHei, monospace" font-size="12" fill="#60A5FA">产出: C0 实际图/声明图与完整基线</text>
+  <text x="352" y="282" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">services/buildchecker/</text>
+
+  <line x1="584" y1="212" x2="614" y2="212" stroke="#60A5FA" stroke-width="2"/>
+  <polygon points="612,206 622,212 612,218" fill="#60A5FA"/>
+
+  <!-- Stage 3: EChecker -->
+  <rect x="624" y="128" width="248" height="168" rx="8" fill="#0F172A" stroke="#A78BFA" stroke-width="1.2"/>
+  <rect x="624" y="128" width="248" height="32" rx="8" fill="#4C1D95"/>
+  <text x="640" y="149" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#EDE9FE">EChecker (ISSTA '24) · A05</text>
+  <text x="640" y="182" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• C0 基线投影 + C1 变更增量构建</text>
+  <text x="640" y="206" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 签名未变复用（6.24–6.50x 加速）</text>
+  <text x="640" y="230" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 基线不全显式 full_fallback 对照</text>
+  <text x="640" y="262" font-family="Consolas, Microsoft YaHei, monospace" font-size="12" fill="#A78BFA">产出: 五元组增量 Delta 报告</text>
+  <text x="640" y="282" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">services/echecker/</text>
+
+  <line x1="872" y1="212" x2="902" y2="212" stroke="#A78BFA" stroke-width="2"/>
+  <polygon points="900,206 910,212 900,218" fill="#A78BFA"/>
+
+  <!-- Stage 4: MDFixer -->
+  <rect x="912" y="128" width="240" height="168" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="1.2"/>
+  <rect x="912" y="128" width="240" height="32" rx="8" fill="#065F46"/>
+  <text x="928" y="149" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#D1FAE5">MDFixer (ASE '25) · B05</text>
+  <text x="928" y="182" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 显式 Target/Macro/Hybrid 修复</text>
+  <text x="928" y="206" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 隐式或生成规则安全拒修保护</text>
+  <text x="928" y="230" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 6 步隔离容器门禁 + 失败回滚</text>
+  <text x="928" y="262" font-family="Consolas, Microsoft YaHei, monospace" font-size="12" fill="#34D399">产出: candidate.patch + 复检证据</text>
+  <text x="928" y="282" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">services/mdfixer/</text>
+
+  <!-- 下半部：DevOps 课程工程协作闭环 -->
+  <rect x="28" y="336" width="1144" height="200" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="48" y="364" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#34D399">2. DevOps 课程全周期工程协作闭环（E2 契约 → E14 跨容器验收 → 统一平台整合）</text>
+
+  <!-- 协作 1 -->
+  <rect x="48" y="382" width="256" height="134" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <text x="64" y="408" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">契约先行与双轨分工</text>
+  <text x="64" y="434" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• E2 冻结 5 套 Schema + 10 负例</text>
+  <text x="64" y="458" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• ADR-0001~0003 锁定语义边界</text>
+  <text x="64" y="482" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• A05 / B05 独立迭代、哈希交接</text>
+  <text x="64" y="504" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">contracts/ · docs/adr/</text>
+
+  <!-- 协作 2 -->
+  <rect x="326" y="382" width="256" height="134" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <text x="342" y="408" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">分支评审与追踪治理</text>
+  <text x="342" y="434" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 禁止直推 main，全员主题分支</text>
+  <text x="342" y="458" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• Issue → PR Review → 合并留痕</text>
+  <text x="342" y="482" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 主线 172 提交 / 65 合并 PR</text>
+  <text x="342" y="504" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">AGENTS.md · v0.9-rc · PR #90</text>
+
+  <!-- 协作 3 -->
+  <rect x="604" y="382" width="268" height="134" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <text x="620" y="408" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">9 条 CI 门禁与故障拦截</text>
+  <text x="620" y="434" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• PR #45 绿→注入失败拦截→恢复</text>
+  <text x="620" y="458" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• E12 37 份制品 SHA-256 全验</text>
+  <text x="620" y="482" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 1229 文件密钥扫描保持 0 命中</text>
+  <text x="620" y="504" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">.github/workflows/ · secret_scan.py</text>
+
+  <!-- 协作 4 -->
+  <rect x="894" y="382" width="258" height="134" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <text x="910" y="408" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#F8FAFC">跨容器联调与统一平台</text>
+  <text x="910" y="434" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• E12 幂等 API + E14 四容器编排</text>
+  <text x="910" y="458" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 覆盖 fzy / jsmn / inih / tiny-aes / zlib</text>
+  <text x="910" y="482" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">• 统一工作台与 Compose 一键启</text>
+  <text x="910" y="504" font-family="Consolas, Microsoft YaHei, monospace" font-size="11" fill="#94A3B8">apps/toolchain-platform/ · web/</text>
+</svg>

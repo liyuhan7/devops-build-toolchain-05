@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="南京大学 DevOps 2026 05 组：四篇构建依赖论文复现与 DevOps 工程协作实践">
+  <title>南京大学 DevOps 2026 05 组：四篇构建依赖论文复现与 DevOps 工程协作实践</title>
+  <defs>
+    <linearGradient id="bg-hero" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="60%" stop-color="#162032"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="360" rx="16" fill="url(#bg-hero)"/>
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="url(#accent-line)"/>
+
+  <!-- 顶部标识 -->
+  <text x="44" y="48" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="600" fill="#94A3B8" letter-spacing="1.2">NANJING UNIVERSITY  ·  DEVOPS 2026  ·  GROUP 05</text>
+  <rect x="932" y="28" width="224" height="28" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="1044" y="47" font-family="Consolas, Microsoft YaHei, monospace" font-size="13" text-anchor="middle" fill="#CBD5E1">E2–E14  |  4 Papers  |  CI Gates</text>
+
+  <!-- 左侧核心叙事 -->
+  <text x="44" y="106" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="34" font-weight="700" fill="#F8FAFC">devops-build-toolchain-05</text>
+  <text x="44" y="144" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="19" font-weight="600" fill="#E2E8F0">C/C++ GNU Make 构建依赖工具链：四篇论文复现与 DevOps 协作实践</text>
+  <text x="44" y="178" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" fill="#94A3B8">从公共契约、双轨 PR 协作、9 条 CI 质量门禁到跨容器联调，完整串联四篇构建领域论文的核心机制。</text>
+
+  <!-- 中部四篇论文串联复现链 -->
+  <g font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif">
+    <!-- DRAFT -->
+    <rect x="44" y="206" width="256" height="86" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="62" y="232" font-size="16" font-weight="700" fill="#38BDF8">DRAFT  (ICSE '26)</text>
+    <text x="62" y="256" font-size="14" fill="#E2E8F0">自动构建与验证容器环境</text>
+    <text x="62" y="278" font-size="12" fill="#94A3B8">B05 主责 · 反馈迭代与镜像交付</text>
+
+    <line x1="300" y1="249" x2="328" y2="249" stroke="#64748B" stroke-width="2"/>
+    <polygon points="326,243 336,249 326,255" fill="#64748B"/>
+
+    <!-- BuildChecker -->
+    <rect x="338" y="206" width="256" height="86" rx="10" fill="#1E293B" stroke="#60A5FA" stroke-width="1.2"/>
+    <text x="356" y="232" font-size="16" font-weight="700" fill="#60A5FA">BuildChecker  (TSE '25)</text>
+    <text x="356" y="256" font-size="14" fill="#E2E8F0">strace 实际图 vs Make 声明图</text>
+    <text x="356" y="278" font-size="12" fill="#94A3B8">A05 主责 · 全量 MD/RD 缺陷基线</text>
+
+    <line x1="594" y1="249" x2="622" y2="249" stroke="#64748B" stroke-width="2"/>
+    <polygon points="620,243 630,249 620,255" fill="#64748B"/>
+
+    <!-- EChecker -->
+    <rect x="632" y="206" width="256" height="86" rx="10" fill="#1E293B" stroke="#A78BFA" stroke-width="1.2"/>
+    <text x="650" y="232" font-size="16" font-weight="700" fill="#A78BFA">EChecker  (ISSTA '24)</text>
+    <text x="650" y="256" font-size="14" fill="#E2E8F0">C0→C1 增量依赖分析与回退</text>
+    <text x="650" y="278" font-size="12" fill="#94A3B8">A05 主责 · 6.24–6.50x 复用加速</text>
+
+    <line x1="888" y1="249" x2="916" y2="249" stroke="#64748B" stroke-width="2"/>
+    <polygon points="914,243 924,249 914,255" fill="#64748B"/>
+
+    <!-- MDFixer -->
+    <rect x="926" y="206" width="230" height="86" rx="10" fill="#1E293B" stroke="#34D399" stroke-width="1.2"/>
+    <text x="944" y="232" font-size="16" font-weight="700" fill="#34D399">MDFixer  (ASE '25)</text>
+    <text x="944" y="256" font-size="14" fill="#E2E8F0">确定性补丁与六步门禁复验</text>
+    <text x="944" y="278" font-size="12" fill="#94A3B8">B05 主责 · 失败自动回滚零污染</text>
+  </g>
+
+  <!-- 底部 DevOps 协作基座 -->
+  <line x1="44" y1="314" x2="1156" y2="314" stroke="#334155" stroke-width="1"/>
+  <text x="44" y="340" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#CBD5E1">DevOps 协作实证：E2 公共契约（30 份含 10 负例） · 172 主线提交 / 65 合并 PR · 9 条 CI 与故障拦截闭环 · 37 份制品 SHA-256 校验 · v0.9-rc</text>
+</svg>
