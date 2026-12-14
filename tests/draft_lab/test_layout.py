@@ -78,6 +78,22 @@ class DraftLabLayoutTests(unittest.TestCase):
                              "fixtures/ci-candidates/provenance.json")
             self.assertIn("scripts/draft/gate.py", execute.call_args.args[0])
 
+    def test_official_mirror_adaptation_rewrites_daocloud_prefix_without_changing_digest(self):
+        broken = (ROOT / "fixtures/draft/Dockerfile.broken").read_text(encoding="utf-8")
+        candidate = (ROOT / "fixtures/ci-candidates/context-driven.Dockerfile").read_text(encoding="utf-8")
+        adapted_broken, b_count = gate.adapt_base_registry(broken, gate.OFFICIAL_DEBIAN_HOST)
+        adapted_cand, c_count = gate.adapt_base_registry(candidate, gate.OFFICIAL_DEBIAN_HOST)
+        adapted_cand, apt_count = gate.adapt_build_mirror(adapted_cand, gate.OFFICIAL_DEBIAN_HOST)
+        self.assertEqual((b_count, c_count, apt_count), (1, 1, 1))
+        self.assertNotIn("m.daocloud.io/", adapted_broken)
+        self.assertNotIn("m.daocloud.io/", adapted_cand)
+        self.assertIn("FROM docker.io/library/python@sha256:", adapted_cand)
+        prepare_candidate(adapted_broken, adapted_cand)
+
+        unchanged, domestic_count = gate.adapt_base_registry(candidate, "mirrors.aliyun.com")
+        self.assertEqual(domestic_count, 0)
+        self.assertEqual(unchanged, candidate)
+
 
 if __name__ == "__main__":
     unittest.main()
