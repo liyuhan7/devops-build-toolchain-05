@@ -7,19 +7,20 @@ RUN if [ -n "$NPM_REGISTRY" ]; then npm config set registry "$NPM_REGISTRY"; fi 
 COPY web/ ./
 RUN npm run build
 
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim-trixie AS runtime
 ARG APT_MIRROR=
 ARG PIP_INDEX_URL=
 WORKDIR /opt/toolchain
 
-# 安装控制平面调度项目容器所需的最小 Docker CLI 与 Git
+# 控制平面通过宿主 Docker Socket 调度容器，只需客户端和构建插件
 RUN if [ -n "$APT_MIRROR" ]; then \
       for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
         [ -f "$f" ] && sed -i -E "s|https?://deb\\.debian\\.org/debian|${APT_MIRROR}/debian|g; s|https?://security\\.debian\\.org/debian-security|${APT_MIRROR}/debian-security|g" "$f" || true; \
       done; \
     fi \
     && apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates git docker.io \
+    ca-certificates git docker-cli docker-buildx \
+    && docker --version && docker buildx version \
     && rm -rf /var/lib/apt/lists/*
 
 COPY apps/toolchain-platform /opt/toolchain/apps/toolchain-platform
